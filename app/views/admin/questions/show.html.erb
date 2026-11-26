@@ -40,6 +40,10 @@
 
 <h2>Enunciado</h2>
 
+<% if @question.source.present? %>
+  <p><strong>Fonte:</strong> <%= @question.source %></p>
+<% end %>
+
 <p>
   <%= simple_format(@question.statement) %>
 </p>

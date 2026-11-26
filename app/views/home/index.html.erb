@@ -1,29 +1,47 @@
-<h1>Concurseiro Online</h1>
+<section class="home-page">
+  <% if user_signed_in? %>
+    <header class="home-hero card">
+      <div>
+        <h1 class="page-title">Olá, <%= current_user.name %>!</h1>
+        <p class="page-description">Escolha uma disciplina ou retome sua prática.</p>
+        <div class="home-actions">
+          <%= link_to "Resolver questões", questions_path, class: "btn btn-primary" %>
+          <%= link_to "Ver histórico", history_path, class: "btn btn-secondary" %>
+          <% if current_user.paid_access? %>
+            <%= link_to "Ver desempenho", performance_path, class: "btn btn-secondary" %>
+          <% end %>
+        </div>
+      </div>
+    </header>
 
-<% if user_signed_in? %>
-  <p>
-    Olá, <strong><%= current_user.name %></strong>!
-  </p>
+    <section class="home-metrics" aria-label="Resumo de estudos">
+      <div class="metric-card card">
+        <span class="metric-label">Questões disponíveis</span>
+        <strong class="metric-value"><%= number_with_delimiter(@available_questions, delimiter: ".") %></strong>
+      </div>
+      <div class="metric-card card">
+        <span class="metric-label">Questões diferentes respondidas<%= " hoje" if @daily_summary %></span>
+        <strong class="metric-value"><%= number_with_delimiter(@answered_questions, delimiter: ".") %></strong>
+      </div>
+      <div class="metric-card metric-card-success card">
+        <span class="metric-label">Questões com pelo menos um acerto<%= " hoje" if @daily_summary %></span>
+        <strong class="metric-value"><%= number_with_delimiter(@correct_questions, delimiter: ".") %></strong>
+      </div>
+    </section>
 
-  <p>
-    Perfil:
-    <strong>
-      <%= current_user.admin? ? "Administrador" : "Aluno" %>
-    </strong>
-  </p>
-
-  <%= button_to "Sair",
-        destroy_user_session_path,
-        method: :delete %>
-
-<% else %>
-
-  <p>Plataforma de questões para concursos.</p>
-
-  <%= link_to "Entrar", new_user_session_path %>
-
-  <br><br>
-
-  <%= link_to "Criar conta", new_user_registration_path %>
-
-<% end %>
+    <section class="home-subjects card">
+      <h2>Pratique por disciplina</h2>
+      <% if @available_subjects.any? %>
+        <div class="home-actions">
+          <% @available_subjects.each do |subject| %>
+            <%= link_to subject.name, questions_path(subject_id: subject.id), class: "btn btn-secondary" %>
+          <% end %>
+        </div>
+      <% else %>
+        <p>Ainda não há questões publicadas.</p>
+      <% end %>
+    </section>
+  <% else %>
+    <%= render "landing" %>
+  <% end %>
+</section>

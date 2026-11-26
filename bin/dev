@@ -1,2 +1,2 @@
 #!/usr/bin/env ruby.exe
-exec "./bin/rails", "server", *ARGV
+exec RbConfig.ruby, File.expand_path("rails", __dir__), "server", *ARGV

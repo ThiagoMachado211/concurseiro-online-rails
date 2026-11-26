@@ -6,6 +6,7 @@ class Admin::QuestionsController < Admin::BaseController
     @questions = Question
                    .includes(:subject, exam: [:exam_board, :institution])
                    .order(created_at: :desc)
+    @questions = @questions.pending_review if params[:status] == "pending_review"
   end
 
   def show
@@ -83,6 +84,7 @@ class Admin::QuestionsController < Admin::BaseController
       :subject_id,
       :number,
       :statement,
+      :source,
       :modality,
       :difficulty,
       :correct_answer,

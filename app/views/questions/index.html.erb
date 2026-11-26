@@ -10,6 +10,16 @@
   </header>
 
 
+  <% if @daily_answer_limit %>
+    <p class="card answer-quota">
+      <% if @remaining_answers.positive? %>
+        <strong><%= @remaining_answers %> de <%= @daily_answer_limit %></strong> respostas disponíveis hoje.
+      <% else %>
+        <strong>Limite de respostas atingido.</strong> Você pode voltar a responder à meia-noite, no horário de Brasília.
+      <% end %>
+    </p>
+  <% end %>
+
   <!-- FILTROS -->
   <section class="filter-card card">
 
@@ -18,176 +28,37 @@
                   class: "questions-filter" do |f| %>
 
       <div class="filter-search">
-        <label class="filter-label">Palavra-chave</label>
+        <%= f.label :keyword, "Palavra-chave", class: "filter-label" %>
 
         <%= f.search_field :keyword,
-              value: params[:keyword],
+              value: @filters[:keyword],
               placeholder: "Pesquise no enunciado da questão",
               class: "filter-control" %>
       </div>
 
 
-      <div class="filter-grid">
-
-        <div class="filter-field">
-          <label class="filter-label">Disciplina</label>
-
-          <%= f.collection_select :subject_id,
-                @subjects, :id, :name,
-                {
-                  include_blank: "Todas as disciplinas",
-                  selected: params[:subject_id]
-                },
-                class: "filter-control" %>
+      <% if @filter_options.any? %>
+        <div class="filter-grid">
+          <% @filter_options.each do |key, (label, options)| %>
+            <div class="filter-field">
+              <%= f.label key, label, class: "filter-label" %>
+              <%= f.select key, options,
+                    { include_blank: "Todos", selected: @filters[key] },
+                    class: "filter-control" %>
+            </div>
+          <% end %>
         </div>
-
-
-        <div class="filter-field">
-          <label class="filter-label">Assunto</label>
-
-          <%= f.collection_select :topic_id,
-                @topics, :id, :name,
-                {
-                  include_blank: "Todos os assuntos",
-                  selected: params[:topic_id]
-                },
-                class: "filter-control" %>
-        </div>
-
-
-        <div class="filter-field">
-          <label class="filter-label">Banca</label>
-
-          <%= f.collection_select :exam_board_id,
-                @exam_boards, :id, :name,
-                {
-                  include_blank: "Todas as bancas",
-                  selected: params[:exam_board_id]
-                },
-                class: "filter-control" %>
-        </div>
-
-
-        <div class="filter-field">
-          <label class="filter-label">Instituição</label>
-
-          <%= f.collection_select :institution_id,
-                @institutions, :id, :name,
-                {
-                  include_blank: "Todas as instituições",
-                  selected: params[:institution_id]
-                },
-                class: "filter-control" %>
-        </div>
-
-
-        <div class="filter-field">
-          <label class="filter-label">Ano</label>
-
-          <%= f.select :year,
-                @years,
-                {
-                  include_blank: "Todos os anos",
-                  selected: params[:year]
-                },
-                class: "filter-control" %>
-        </div>
-
-
-        <div class="filter-field">
-          <label class="filter-label">Cargo</label>
-
-          <%= f.collection_select :position_id,
-                @positions, :id, :name,
-                {
-                  include_blank: "Todos os cargos",
-                  selected: params[:position_id]
-                },
-                class: "filter-control" %>
-        </div>
-
-
-        <div class="filter-field">
-          <label class="filter-label">Nível</label>
-
-          <%= f.select :level,
-                [
-                  ["Fundamental", "elementary"],
-                  ["Médio", "high_school"],
-                  ["Técnico", "technical"],
-                  ["Superior", "higher_education"]
-                ],
-                {
-                  include_blank: "Todos os níveis",
-                  selected: params[:level]
-                },
-                class: "filter-control" %>
-        </div>
-
-
-        <div class="filter-field">
-          <label class="filter-label">Modalidade</label>
-
-          <%= f.select :modality,
-                [
-                  ["Múltipla escolha", "multiple_choice"],
-                  ["Certo / Errado", "true_false"]
-                ],
-                {
-                  include_blank: "Todas",
-                  selected: params[:modality]
-                },
-                class: "filter-control" %>
-        </div>
-
-
-        <div class="filter-field">
-          <label class="filter-label">Dificuldade</label>
-
-          <%= f.select :difficulty,
-                [
-                  ["Fácil", "easy"],
-                  ["Média", "medium"],
-                  ["Difícil", "hard"]
-                ],
-                {
-                  include_blank: "Todas",
-                  selected: params[:difficulty]
-                },
-                class: "filter-control" %>
-        </div>
-
-      </div>
-
+      <% end %>
 
       <div class="filter-footer">
-
         <div class="filter-options">
-
-          <label class="checkbox-option">
-            <%= f.check_box :exclude_annulled,
-                  {
-                    checked: params[:exclude_annulled] == "1"
-                  },
-                  "1", "0" %>
-
-            <span>Excluir anuladas</span>
-          </label>
-
-
-          <label class="checkbox-option">
-            <%= f.check_box :exclude_outdated,
-                  {
-                    checked: params[:exclude_outdated] == "1"
-                  },
-                  "1", "0" %>
-
-            <span>Excluir desatualizadas</span>
-          </label>
-
+          <% @exclusion_filters.each do |key, label| %>
+            <%= f.label key, class: "checkbox-option" do %>
+              <%= f.check_box key, { checked: @filters[key] == "1" }, "1", "0" %>
+              <span><%= label %></span>
+            <% end %>
+          <% end %>
         </div>
-
-
         <div class="filter-actions">
 
           <%= link_to "Limpar filtros",
@@ -216,6 +87,17 @@
 
   </div>
 
+
+  <% if @questions.empty? %>
+    <div class="question-card card">
+      <% if @filter_options.any? %>
+        <p>Nenhuma questão corresponde a esses filtros.</p>
+        <%= link_to "Ver todas as questões", questions_path, class: "btn btn-secondary" %>
+      <% else %>
+        <p>Ainda não há questões publicadas.</p>
+      <% end %>
+    </div>
+  <% end %>
 
   <!-- QUESTÕES -->
   <div class="questions-list">
@@ -281,17 +163,13 @@
 
         <div class="question-statement">
           <%= simple_format(question.statement) %>
+          <% if question.source.present? %>
+            <small>Fonte: <%= question.source %></small>
+          <% end %>
         </div>
 
 
-        <% last_attempt = question.attempts
-                                  .where(user: current_user)
-                                  .order(created_at: :desc)
-                                  .first %>
-
-
-        <% if params[:answered].to_i == question.id &&
-              last_attempt.present? %>
+        <% if @answered_question_id == question.id && @last_attempt %>
 
           <% if question.annulled? %>
 
@@ -306,7 +184,7 @@
             </div>
 
 
-          <% elsif last_attempt.correct? %>
+          <% elsif @last_attempt.correct? %>
 
             <div class="answer-feedback answer-feedback-success">
 
@@ -317,7 +195,7 @@
 
               <div class="feedback-detail">
                 Sua resposta:
-                <strong><%= last_attempt.answer %></strong>
+                <strong><%= @last_attempt.answer %></strong>
               </div>
 
             </div>
@@ -334,7 +212,7 @@
 
               <div class="feedback-detail">
                 Sua resposta:
-                <strong><%= last_attempt.answer %></strong>
+                <strong><%= @last_attempt.answer %></strong>
 
                 <span class="feedback-divider">•</span>
 
@@ -347,15 +225,13 @@
           <% end %>
 
 
-        <% else %>
+        <% elsif @remaining_answers != 0 %>
 
           <%= form_with url: answer_question_path(question),
                         method: :post,
                         class: "answer-form" do |f| %>
 
-            <% request.query_parameters
-                      .except("answered")
-                      .each do |key, value| %>
+            <% @filters.except(:answered).each do |key, value| %>
 
               <%= hidden_field_tag key, value %>
 

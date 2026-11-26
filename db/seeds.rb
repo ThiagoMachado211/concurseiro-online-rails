@@ -1,16 +1,20 @@
-admin = User.find_or_initialize_by(email: "admin@concurseiro.local")
+admin_email = ENV["SEED_ADMIN_EMAIL"].presence
+admin_password = ENV["SEED_ADMIN_PASSWORD"].presence
 
-admin.assign_attributes(
-  name: "Administrador",
-  password: "Admin123!",
-  password_confirmation: "Admin123!",
-  role: :admin,
-  active: true
-)
+if admin_email || admin_password
+  if admin_email.nil? || admin_password.nil?
+    raise ArgumentError, "Defina SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD para criar o administrador inicial."
+  end
 
-admin.save!
+  admin_email = admin_email.strip.downcase
+  admin = User.find_or_create_by!(email: admin_email) do |user|
+    user.name = "Administrador"
+    user.password = admin_password
+    user.role = :admin
+  end
 
-puts "Administrador criado: #{admin.email}"
+  raise "O e-mail informado já pertence a uma conta sem acesso administrativo." unless admin.admin?
+end
 
 
 

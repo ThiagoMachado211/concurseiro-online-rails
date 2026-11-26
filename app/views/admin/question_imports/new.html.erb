@@ -1,0 +1,30 @@
+<section class="admin-resource-page">
+  <header class="resource-header">
+    <h1 class="page-title">Importar questões de PDF</h1>
+    <%= link_to "Voltar às questões", admin_questions_path, class: "btn btn-secondary" %>
+  </header>
+
+  <%= form_with url: admin_question_import_path, multipart: true, class: "form-section card" do |form| %>
+    <p class="page-description">
+      Envie um PDF de até 8 MB com texto selecionável e marcadores como “QUESTÃO 1” ou “ITEM 1”.
+      Revise a disciplina, o enunciado e o gabarito de cada item antes de publicar.
+    </p>
+    <div class="form-group">
+      <%= form.label :exam_id, "Prova" %>
+      <%= form.collection_select :exam_id, @exams, :id, :name, { prompt: "Selecione", selected: @exam_id }, { required: true, class: "form-control" } %>
+    </div>
+    <div class="form-group">
+      <%= form.label :subject_id, "Disciplina inicial" %>
+      <%= form.collection_select :subject_id, @subjects, :id, :name, { prompt: "Selecione", selected: @subject_id }, { required: true, class: "form-control" } %>
+    </div>
+    <div class="form-group">
+      <%= form.label :source, "Fonte / URL" %>
+      <%= form.text_field :source, value: @source, maxlength: 400, class: "form-control" %>
+    </div>
+    <div class="form-group">
+      <%= form.label :pdf, "Documento PDF" %>
+      <%= form.file_field :pdf, accept: ".pdf,application/pdf", required: true, class: "form-control" %>
+    </div>
+    <%= form.submit "Extrair para revisão", class: "btn btn-primary" %>
+  <% end %>
+</section>

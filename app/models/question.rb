@@ -40,6 +40,9 @@ class Question < ApplicationRecord
   }
 
   validates :statement, presence: true
+  validates :source, length: { maximum: 400 }, allow_nil: true
+  validates :correct_answer, inclusion: { in: %w[C E], message: "deve ser Certo ou Errado" },
+            if: :validate_published_true_false_answer?
 
   validates :number,
             uniqueness: { scope: :exam_id },
@@ -47,5 +50,13 @@ class Question < ApplicationRecord
 
   def public_id
     format("Q%06d", id)
+  end
+
+  private
+
+  def validate_published_true_false_answer?
+    published? && true_false? && !annulled? &&
+      (will_save_change_to_status? || will_save_change_to_correct_answer? ||
+        will_save_change_to_modality? || will_save_change_to_annulled?)
   end
 end

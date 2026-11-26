@@ -1,15 +1,18 @@
-# Run using bin/ci
+# Run using ruby bin/ci
 
 CI.run do
-  step "Setup", "bin/setup --skip-server"
+  step "Setup", RbConfig.ruby, "bin/setup", "--skip-server"
 
-  step "Style: Ruby", "bin/rubocop"
+  step "Style: Ruby", RbConfig.ruby, "bin/rubocop"
 
-  step "Security: Gem audit", "bin/bundler-audit"
-  step "Security: Importmap vulnerability audit", "bin/importmap audit"
-  step "Security: Brakeman code analysis", "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error"
-  step "Tests: Rails", "bin/rails test"
-  step "Tests: Seeds", "env RAILS_ENV=test bin/rails db:seed:replant"
+  step "Security: Gem audit", RbConfig.ruby, "bin/bundler-audit"
+  if File.file?("bin/importmap") && File.file?("config/importmap.rb")
+    step "Security: Importmap vulnerability audit", RbConfig.ruby, "bin/importmap", "audit"
+  end
+  step "Security: Brakeman code analysis", RbConfig.ruby, "bin/brakeman",
+    "--quiet", "--no-pager", "--exit-on-warn", "--exit-on-error"
+  step "Tests: Rails", RbConfig.ruby, "bin/rails", "test"
+  step "Tests: Seeds", RbConfig.ruby, "bin/rails", "db:seed:replant", "RAILS_ENV=test"
 
   # Optional: Run system tests
   # step "Tests: System", "bin/rails test:system"

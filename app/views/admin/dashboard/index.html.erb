@@ -1,13 +1,15 @@
 <section class="admin-page">
 
-  <header class="page-header">
+  <header class="home-hero card">
     <div>
-      <h1 class="page-title">Administração</h1>
-
-      <p class="page-description">
-        Gerencie o conteúdo e acompanhe os principais números
-        do Concurseiro Online.
-      </p>
+      <h1 class="page-title">Painel administrativo</h1>
+      <p class="page-description">Importe questões, acompanhe as pendências e publique novos itens para os alunos.</p>
+      <div class="home-actions">
+        <%= link_to "Revisar questões (#{number_with_delimiter(@pending_review_count, delimiter: ".")})",
+                    admin_questions_path(status: "pending_review"), class: "btn btn-primary" %>
+        <%= link_to "Importar PDF", new_admin_question_import_path, class: "btn btn-secondary" %>
+        <%= link_to "Nova questão", new_admin_question_path, class: "btn btn-secondary" %>
+      </div>
     </div>
   </header>
 

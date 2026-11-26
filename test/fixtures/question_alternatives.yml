@@ -2,10 +2,10 @@
 
 one:
   question: one
-  letter: MyString
+  letter: A
   text: MyText
 
 two:
   question: two
-  letter: MyString
+  letter: A
   text: MyText

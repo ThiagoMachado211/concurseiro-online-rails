@@ -1,0 +1,106 @@
+<section class="performance-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Desempenho</h1>
+      <p class="page-description">Veja suas questões respondidas e onde concentrar os estudos.</p>
+    </div>
+  </header>
+
+  <section class="performance-summary" aria-label="Questões diferentes por período">
+    <% @periods.each do |days, label| %>
+      <div class="metric-card card">
+        <span class="metric-label"><%= label %></span>
+        <strong class="metric-value"><%= @activity[days][:answered] %></strong>
+        <span class="metric-description">questões diferentes respondidas</span>
+        <span class="metric-description"><%= @activity[days][:correct] %> com pelo menos um acerto</span>
+      </div>
+    <% end %>
+  </section>
+
+  <nav class="form-actions" aria-label="Período da análise">
+    <% @periods.each do |days, label| %>
+      <%= link_to label, performance_path(days: days),
+                  class: "btn #{@days == days ? "btn-primary" : "btn-secondary"}",
+                  aria: { current: ("page" if @days == days) } %>
+    <% end %>
+  </nav>
+
+  <section class="form-section card">
+    <h2>Disciplinas com maior aproveitamento</h2>
+    <% if @subjects.any? %>
+      <div class="admin-table-wrapper">
+        <table class="admin-table">
+          <thead><tr><th>Disciplina</th><th>Acertos</th><th>Respostas avaliadas</th><th>Aproveitamento</th></tr></thead>
+          <tbody>
+            <% @subjects.first(5).each do |subject| %>
+              <tr>
+                <td><%= subject[:name] %></td>
+                <td><%= subject[:hits] %></td>
+                <td><%= subject[:total] %></td>
+                <td><%= number_to_percentage(subject[:accuracy], precision: 1, separator: ",") %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p>Responda questões para ver o aproveitamento por disciplina neste período.</p>
+    <% end %>
+  </section>
+
+  <% if @weakest_subject %>
+    <section class="form-section card">
+      <h2>Evolução em <%= @weakest_subject[:name] %></h2>
+      <p>
+        Menor aproveitamento no período (<%= number_to_percentage(@weakest_subject[:accuracy], precision: 1, separator: ",") %>).
+        O gráfico mostra os dias com respostas avaliadas.
+      </p>
+      <% points = performance_chart_points(@trend, @days, @today) %>
+      <svg viewBox="0 0 680 225" width="680" style="max-width: 100%; height: auto" role="img" aria-labelledby="performance-chart-title">
+        <title id="performance-chart-title">Percentual diário de acertos em <%= @weakest_subject[:name] %></title>
+        <% [100, 50, 0].each do |percent| %>
+          <% y = 190 - 160 * percent / 100 %>
+          <line x1="48" y1="<%= y %>" x2="656" y2="<%= y %>" stroke="currentColor" opacity="0.2" />
+          <text x="40" y="<%= y + 4 %>" text-anchor="end" fill="currentColor" font-size="12"><%= percent %>%</text>
+        <% end %>
+        <polyline points="<%= points.map { |_, _, x, y| "#{x},#{y}" }.join(" ") %>" fill="none" stroke="currentColor" stroke-width="2" />
+        <% points.each do |date, accuracy, x, y| %>
+          <circle cx="<%= x %>" cy="<%= y %>" r="3" fill="currentColor">
+            <title><%= date.strftime("%d/%m/%Y") %> · <%= number_to_percentage(accuracy, precision: 1, separator: ",") %></title>
+          </circle>
+        <% end %>
+        <text x="48" y="215" fill="currentColor" font-size="12"><%= (@today - (@days - 1)).strftime("%d/%m") %></text>
+        <% if @days > 1 %>
+          <text x="656" y="215" fill="currentColor" font-size="12" text-anchor="end"><%= @today.strftime("%d/%m") %></text>
+        <% end %>
+      </svg>
+      <details>
+        <summary>Ver dados do gráfico</summary>
+        <ul>
+          <% @trend.each do |date, accuracy| %>
+            <li><%= date.strftime("%d/%m/%Y") %> · <%= number_to_percentage(accuracy, precision: 1, separator: ",") %></li>
+          <% end %>
+        </ul>
+      </details>
+    </section>
+  <% end %>
+
+  <section class="form-section card">
+    <h2>Tópicos para estudar</h2>
+    <% if @topics.any? %>
+      <ul>
+        <% @topics.each do |id, name, subject, errors| %>
+          <li>
+            <%= link_to "#{name} (#{subject})", questions_path(topic_id: id, exclude_annulled: "1", exclude_outdated: "1") %>
+            · <%= errors %> <%= errors == 1 ? "erro" : "erros" %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p>As sugestões aparecem quando há erros em questões vinculadas a tópicos neste período.</p>
+      <% if @weakest_subject %>
+        <%= link_to "Praticar #{@weakest_subject[:name]}", questions_path(subject_id: @weakest_subject[:id], exclude_annulled: "1", exclude_outdated: "1") %>
+      <% end %>
+    <% end %>
+  </section>
+</section>

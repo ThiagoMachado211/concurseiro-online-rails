@@ -1,5 +1,9 @@
 Rails.application.routes.draw do
-  devise_for :users
+  devise_for :users, controllers: {
+    sessions: "users/sessions",
+    passwords: "users/passwords",
+    registrations: "users/registrations"
+  }
 
   root "home#index"
 
@@ -8,6 +12,7 @@ Rails.application.routes.draw do
   end
 
   get "history", to: "history#index", as: :history
+  get "desempenho", to: "performance#show", as: :performance
 
 
 
@@ -15,6 +20,7 @@ Rails.application.routes.draw do
     root "dashboard#index"
 
     resources :questions
+    resource :question_import, only: [:new, :create]
 
     resources :exam_boards, except: [:show]
     resources :institutions, except: [:show]

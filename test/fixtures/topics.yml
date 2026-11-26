@@ -3,9 +3,7 @@
 one:
   name: MyString
   subject: one
-  parent: one
 
 two:
   name: MyString
   subject: two
-  parent: two

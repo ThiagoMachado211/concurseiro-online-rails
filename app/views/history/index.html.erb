@@ -2,14 +2,28 @@
 
   <header class="page-header">
     <div>
-      <h1 class="page-title">Meu Desempenho</h1>
+      <h1 class="page-title">Histórico</h1>
 
       <p class="page-description">
-        Acompanhe seus resultados e sua evolução nas questões resolvidas.
+        <% if @periods %>
+          Resultados do período selecionado.
+        <% else %>
+          Respostas de hoje, no horário de Brasília.
+        <% end %>
       </p>
     </div>
   </header>
 
+
+  <% if @periods %>
+    <nav class="history-periods" aria-label="Período do histórico">
+      <% @periods.each do |period, (label, _duration)| %>
+        <%= link_to label, history_path(period: period),
+                    class: "btn #{@period == period ? "btn-primary" : "btn-secondary"}",
+                    aria: { current: ("page" if @period == period) } %>
+      <% end %>
+    </nav>
+  <% end %>
 
   <!-- RESUMO -->
   <section class="performance-summary">
@@ -78,7 +92,7 @@
       </strong>
 
       <span class="metric-description">
-        desempenho geral
+        no período exibido
       </span>
     </div>
 
@@ -206,7 +220,7 @@
 
         <div class="attempts-list">
 
-          <% @attempts.limit(20).each do |attempt| %>
+          <% @attempts.each do |attempt| %>
 
             <div class="attempt-row">
 
@@ -230,6 +244,8 @@
 
                     <%= attempt.question.exam.year %>
                   </span>
+                  <% answered_at = attempt.created_at.in_time_zone(Attempt::STUDY_TIME_ZONE) %>
+                  <span><%= time_tag answered_at, answered_at.strftime("%d/%m/%Y às %H:%M") %></span>
 
                 </div>
 
@@ -276,7 +292,7 @@
 
           <div class="empty-state-icon">◎</div>
 
-          <h3>Nenhuma tentativa registrada</h3>
+          <h3>Nenhuma tentativa neste período</h3>
 
           <p>
             Suas respostas mais recentes aparecerão aqui.
@@ -291,6 +307,18 @@
       <% end %>
 
     </div>
+
+    <% if @page_count > 1 %>
+      <nav class="history-periods" aria-label="Páginas do histórico">
+        <% if @page > 1 %>
+          <%= link_to "Anterior", history_path(period: @period, page: @page - 1), class: "btn btn-secondary" %>
+        <% end %>
+        <span>Página <%= @page %> de <%= @page_count %></span>
+        <% if @page < @page_count %>
+          <%= link_to "Próxima", history_path(period: @period, page: @page + 1), class: "btn btn-secondary" %>
+        <% end %>
+      </nav>
+    <% end %>
 
   </section>
 

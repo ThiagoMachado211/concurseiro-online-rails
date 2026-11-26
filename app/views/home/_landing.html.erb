@@ -1,0 +1,87 @@
+<div class="landing">
+  <section class="landing-hero" aria-labelledby="landing-title">
+    <div class="landing-intro">
+      <h1 id="landing-title">Questões de concurso com histórico de acertos e erros</h1>
+      <p>Filtre por disciplina, banca ou ano. Confira o gabarito a cada resposta e use seus erros para decidir o que estudar.</p>
+      <div class="landing-actions">
+        <%= link_to "Criar conta", new_user_registration_path, class: "btn btn-primary" %>
+        <%= link_to "Comparar planos", "#planos", class: "btn btn-secondary" %>
+        <%= link_to "Entrar", new_user_session_path %>
+      </div>
+      <p class="landing-note">O plano grátis inclui <%= User::FREE_DAILY_ANSWER_LIMIT %> respostas por dia.</p>
+    </div>
+
+    <aside class="landing-preview card" aria-label="O que você encontra na plataforma">
+      <div class="landing-preview-header">
+        <strong>Banco de questões</strong>
+        <% if @available_questions.positive? %>
+          <span><%= number_with_delimiter(@available_questions, delimiter: ".") %> <%= @available_questions == 1 ? "publicada" : "publicadas" %></span>
+        <% end %>
+      </div>
+      <% if @available_subjects.any? %>
+        <ul class="landing-preview-subjects" aria-label="Disciplinas disponíveis">
+          <% @available_subjects.first(4).each do |subject| %>
+            <li><%= subject.name %></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p>Ainda não há questões publicadas.</p>
+      <% end %>
+      <div class="landing-preview-footer">
+        <strong>Após responder</strong>
+        <p>Veja o gabarito e consulte a tentativa no histórico da sua conta.</p>
+      </div>
+    </aside>
+  </section>
+
+  <section class="landing-section" aria-labelledby="landing-pratica">
+    <h2 id="landing-pratica">Da questão à revisão</h2>
+    <div class="landing-workflow">
+      <article>
+        <h3>Escolha o que praticar</h3>
+        <p>Monte sua lista por disciplina, assunto, banca ou ano. Os filtros refletem as questões disponíveis.</p>
+      </article>
+      <article>
+        <h3>Confira sua resposta</h3>
+        <p>Veja se acertou assim que enviar a resposta. A tentativa fica registrada no seu histórico.</p>
+      </article>
+      <article>
+        <h3>Revise onde mais erra</h3>
+        <p>No plano pago, veja o gráfico da disciplina com menor aproveitamento e abra listas para praticar os tópicos sugeridos.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="planos" class="landing-section landing-plans" aria-labelledby="landing-planos">
+    <h2 id="landing-planos">Compare os planos</h2>
+    <div class="landing-plan-grid">
+      <article class="landing-plan card">
+        <h3>Grátis</h3>
+        <p>Para praticar em sessões curtas.</p>
+        <ul>
+          <li><strong><%= User::FREE_DAILY_ANSWER_LIMIT %> respostas por dia</strong></li>
+          <li>Banco de questões com filtros e gabarito</li>
+          <li>Histórico do dia atual</li>
+        </ul>
+      </article>
+      <article class="landing-plan landing-plan-paid card">
+        <h3>Pago</h3>
+        <p>Para fazer listas maiores e acompanhar sua evolução.</p>
+        <ul>
+          <li><strong>Respostas sem limite diário</strong></li>
+          <li>Histórico das últimas 24 horas, 7, 15, 30 e 90 dias, ou todo o período</li>
+          <li>Painel de desempenho com gráfico e tópicos para revisar</li>
+        </ul>
+        <p class="landing-note">Contratação online ainda indisponível.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    <div>
+      <h2>Comece com o plano grátis</h2>
+      <p>Crie sua conta e monte sua primeira lista de questões.</p>
+    </div>
+    <%= link_to "Criar conta", new_user_registration_path, class: "btn btn-primary" %>
+  </footer>
+</div>
