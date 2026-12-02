@@ -1,6 +1,7 @@
 class Question < ApplicationRecord
   belongs_to :exam
   belongs_to :subject
+  belongs_to :question_context, optional: true
 
   has_many :question_alternatives,
            dependent: :destroy

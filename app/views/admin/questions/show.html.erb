@@ -45,7 +45,7 @@
 <% end %>
 
 <p>
-  <%= simple_format(@question.statement) %>
+  <%= render "shared/pipeline_question_content", question: @question %>
 </p>
 
 <% if @question.multiple_choice? %>

@@ -162,7 +162,7 @@
 
 
         <div class="question-statement">
-          <%= simple_format(question.statement) %>
+          <%= render "shared/pipeline_question_content", question: question %>
           <% if question.source.present? %>
             <small>Fonte: <%= question.source %></small>
           <% end %>
