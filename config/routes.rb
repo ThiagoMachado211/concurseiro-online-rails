@@ -16,6 +16,12 @@ Rails.application.routes.draw do
 
 
 
+  post "webhooks/mercado_pago", to: "webhooks/mercado_pago#create"
+
+  resource :subscription, only: [:show, :create, :destroy] do
+    post :refresh
+  end
+
   namespace :admin do
     root "dashboard#index"
 

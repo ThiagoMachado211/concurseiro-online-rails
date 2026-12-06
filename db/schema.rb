@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_195000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -139,6 +139,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.index ["name"], name: "index_subjects_on_name", unique: true
   end
 
+  create_table "subscription_payments", force: :cascade do |t|
+    t.bigint "subscription_id", null: false
+    t.string "provider_id", null: false
+    t.string "status", null: false
+    t.datetime "approved_at"
+    t.datetime "period_end"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider_id"], name: "index_subscription_payments_on_provider_id", unique: true
+    t.index ["subscription_id"], name: "index_subscription_payments_on_subscription_id"
+  end
+
+  create_table "subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "external_reference", null: false
+    t.string "provider_id"
+    t.string "checkout_url"
+    t.string "status", default: "new", null: false
+    t.datetime "paid_until"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["external_reference"], name: "index_subscriptions_on_external_reference", unique: true
+    t.index ["provider_id"], name: "index_subscriptions_on_provider_id", unique: true
+    t.index ["user_id"], name: "index_subscriptions_on_user_id", unique: true
+  end
+
   create_table "topics", force: :cascade do |t|
     t.string "name", null: false
     t.bigint "subject_id", null: false
@@ -179,6 +205,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   add_foreign_key "questions", "exams"
   add_foreign_key "questions", "question_contexts"
   add_foreign_key "questions", "subjects"
+  add_foreign_key "subscription_payments", "subscriptions"
+  add_foreign_key "subscriptions", "users"
   add_foreign_key "topics", "subjects"
   add_foreign_key "topics", "topics", column: "parent_id"
 end

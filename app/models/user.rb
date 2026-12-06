@@ -17,6 +17,12 @@ class User < ApplicationRecord
     super && active?
   end
 
+  has_one :subscription, dependent: :destroy
+
+  def paid_access?
+    self[:paid_access] || (subscription&.paid_until.present? && subscription.paid_until > Time.current)
+  end
+
   def daily_answer_limit
     FREE_DAILY_ANSWER_LIMIT unless paid_access? || admin?
   end

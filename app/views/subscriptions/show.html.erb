@@ -1,0 +1,15 @@
+<h1>Concurseiro Online Premium</h1>
+<p>R$ 19,99 por mês. Renovação automática. Cancelamento a qualquer momento.</p>
+<p>Respostas ilimitadas e painel de desempenho.</p>
+<p>Status: <%= @subscription&.status || 'Sem assinatura' %></p>
+<% if MercadoPagoClient.enabled? %>
+  <% if @subscription.nil? || %w[new pending].include?(@subscription.status) %>
+    <%= button_to 'Assinar Premium', subscription_path, method: :post %>
+  <% end %>
+  <% if @subscription&.provider_id.present? %>
+    <%= button_to 'Atualizar status', refresh_subscription_path, method: :post %>
+    <%= button_to 'Cancelar renovação', subscription_path, method: :delete %>
+  <% end %>
+<% else %>
+  <p>Contratação temporariamente indisponível.</p>
+<% end %>
