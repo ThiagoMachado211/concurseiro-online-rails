@@ -49,7 +49,7 @@ class QuestionBankImporter
           report[:existing] += 1
           next
         end
-        q = Question.create!(external_id: id, exam: exam, subject: subjects.fetch(s), number: r.fetch('question_number'), statement: r.fetch('statement'), correct_answer: r['correct_answer'], annulled: r.fetch('annulled'), outdated: r['outdated'] == true, modality: :true_false, difficulty: :not_defined, status: :draft, source: "#{r.fetch('source_file')} - p. #{r.fetch('source_page')}", question_context: r['context_id'] && ctx.fetch(r['context_id']), pipeline_metadata: r.merge('embedded_images' => images(r)))
+        q = Question.create!(external_id: id, exam: exam, subject: subjects.fetch(s), number: r.fetch('question_number'), statement: r.fetch('statement'), correct_answer: r['correct_answer'], annulled: r.fetch('annulled'), outdated: r['outdated'] == true, modality: :true_false, difficulty: :not_defined, status: :pending_review, source: "#{r.fetch('source_file')} - p. #{r.fetch('source_page')}", question_context: r['context_id'] && ctx.fetch(r['context_id']), pipeline_metadata: r.merge('embedded_images' => images(r)))
         topic_ids.each { |tid| QuestionTopic.create!(question: q, topic_id: tid) }
         report[:created] += 1
       end

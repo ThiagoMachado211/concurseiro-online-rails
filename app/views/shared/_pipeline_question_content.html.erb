@@ -1,20 +1,23 @@
+<div class="pipeline-content">
 <% chain = []; context = question.question_context %>
 <% while context && !chain.include?(context) %>
   <% chain.unshift(context); context = context.parent %>
 <% end %>
 <% chain.each do |item| %>
   <div class="question-context">
+    <span class="context-label">Texto de apoio</span>
     <%= sanitize(item.body_html.presence || simple_format(item.body), tags: %w[p br strong b em i sub sup], attributes: []) %>
     <% Array(item.metadata['embedded_images']).each do |encoded| %>
-      <%= image_tag("data:image/png;base64,#{encoded}", alt: 'Figura da questão', style: 'max-width:100%;height:auto') %>
+      <%= image_tag("data:image/png;base64,#{encoded}", alt: 'Figura da questão', class: 'question-figure') %>
     <% end %>
   </div>
 <% end %>
 <% if question.external_id.present? %>
   <%= sanitize(question.pipeline_metadata['statement_html'].presence || simple_format(question.statement), tags: %w[p br strong b em i sub sup], attributes: []) %>
   <% Array(question.pipeline_metadata['embedded_images']).each do |encoded| %>
-    <%= image_tag("data:image/png;base64,#{encoded}", alt: 'Figura da questão', style: 'max-width:100%;height:auto') %>
+    <%= image_tag("data:image/png;base64,#{encoded}", alt: 'Figura da questão', class: 'question-figure') %>
   <% end %>
 <% else %>
   <%= simple_format(question.statement) %>
 <% end %>
+</div>

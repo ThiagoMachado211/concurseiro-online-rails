@@ -23,17 +23,34 @@
   </header>
 
 
+  <%= form_with url: admin_questions_path, method: :get, local: true, class: 'card admin-review-filters' do |f| %>
+    <label>Busca <%= f.text_field :keyword, value: params[:keyword], placeholder: 'ID ou enunciado' %></label>
+    <label>Prova <%= f.select :exam_id, options_from_collection_for_select(@exams, :id, :name, params[:exam_id]), include_blank: 'Todas' %></label>
+    <label>Disciplina <%= f.select :subject_id, options_from_collection_for_select(@subjects, :id, :name, params[:subject_id]), include_blank: 'Todas' %></label>
+    <label>Status <%= f.select :status, options_for_select([['Rascunho','draft'],['Em revisão','pending_review'],['Publicada','published'],['Arquivada','archived']], params[:status]), include_blank: 'Todos' %></label>
+    <label>Por página <%= f.select :per_page, options_for_select([25,50,100], @per_page) %></label>
+    <% {'annulled'=>'Anuladas', 'images'=>'Com imagens', 'legal_review_required'=>'Revisão legislativa', 'classification_review_required'=>'Revisão de classificação'}.each do |key, label| %>
+      <label><%= check_box_tag key, '1', params[key] == '1' %> <%= label %></label>
+    <% end %>
+    <%= f.submit 'Filtrar', class: 'btn btn-primary' %>
+    <%= link_to 'Limpar', admin_questions_path, class: 'btn btn-secondary' %>
+  <% end %>
+  <%= form_with url: publish_batch_admin_questions_path, method: :post, id: 'publish-batch', local: true, data: { confirm: 'Publicar as questões selecionadas?' } do %>
+    <label><%= check_box_tag :review_confirmed, '1', false, required: true %> Confirmo que revisei o conteúdo, classificação, legislação e direitos de uso de cada questão selecionada.</label>
+    <%= submit_tag 'Publicar selecionadas', class: 'btn btn-primary' %>
+  <% end %>
+
   <section class="resource-content card">
 
     <div class="resource-toolbar">
 
       <div>
         <strong class="resource-count">
-          <%= @questions.count %>
+          <%= @total %>
         </strong>
 
         <span class="resource-count-label">
-          <%= @questions.count == 1 ?
+          <%= @total == 1 ?
                 "questão cadastrada" :
                 "questões cadastradas" %>
         </span>
@@ -50,7 +67,7 @@
 
           <thead>
             <tr>
-              <th>ID</th>
+              <th>Selecionar</th><th>ID</th>
               <th>Disciplina</th>
               <th>Banca</th>
               <th>Ano</th>
@@ -66,6 +83,7 @@
 
               <tr>
 
+                <td><% if question.pending_review? && !question.annulled? && !question.outdated? && question.true_false? && %w[C E].include?(question.correct_answer) %><%= check_box_tag "question_ids[]", question.id, false, form: "publish-batch", aria: {label: question.public_id} %><% end %></td>
                 <td>
                   <%= link_to question.public_id,
                               admin_question_path(question),
@@ -88,6 +106,9 @@
 
                 <td>
                   <%= question.exam.year %>
+                  <% if question.annulled? %><span class="status-badge">Anulada</span><% end %>
+                  <% if question.pipeline_metadata["legal_review_required"] == true %><span class="status-badge">Revisão legal</span><% end %>
+                  <% if question.pipeline_metadata["classification_review_required"] == true %><span class="status-badge">Classificação</span><% end %>
                 </td>
 
 
@@ -175,11 +196,10 @@
 
         <div class="empty-state-icon">Q</div>
 
-        <h3>Nenhuma questão cadastrada</h3>
+        <h3>Nenhuma questão encontrada</h3>
 
         <p>
-          Cadastre a primeira questão para começar
-          a montar o banco da plataforma.
+          Altere os filtros ou cadastre uma nova questão.
         </p>
 
         <%= link_to "Cadastrar questão",
@@ -193,6 +213,12 @@
   </section>
 
 
+  <nav class="admin-review-pagination" aria-label="Paginação">
+    <% filters = request.query_parameters.except('page') %>
+    <%= link_to 'Anterior', admin_questions_path(filters.merge(page: @page - 1)), class: 'btn btn-secondary' if @page > 1 %>
+    <span>Página <%= @page %> de <%= @pages %></span>
+    <%= link_to 'Próxima', admin_questions_path(filters.merge(page: @page + 1)), class: 'btn btn-secondary' if @page < @pages %>
+  </nav>
   <div class="resource-footer">
 
     <%= link_to "← Voltar para Administração",

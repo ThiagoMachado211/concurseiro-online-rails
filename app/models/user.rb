@@ -19,8 +19,10 @@ class User < ApplicationRecord
 
   has_one :subscription, dependent: :destroy
 
+  has_one :stripe_membership, dependent: :destroy
+
   def paid_access?
-    self[:paid_access] || (subscription&.paid_until.present? && subscription.paid_until > Time.current)
+    self[:paid_access] || (stripe_membership&.paid_until.present? && stripe_membership.paid_until > Time.current) || (subscription&.paid_until.present? && subscription.paid_until > Time.current)
   end
 
   def daily_answer_limit

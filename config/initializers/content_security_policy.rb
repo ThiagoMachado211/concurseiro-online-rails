@@ -7,7 +7,9 @@ Rails.application.configure do
     policy.object_src :none
     policy.base_uri :self
     policy.frame_ancestors :none
-    policy.form_action :self
+    policy.form_action :self,
+                   "https://checkout.stripe.com",
+                   "https://billing.stripe.com"
   end
 
   config.content_security_policy_nonce_generator = ->(_request) { SecureRandom.base64(16) }

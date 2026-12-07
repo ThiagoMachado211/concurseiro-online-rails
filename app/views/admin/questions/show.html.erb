@@ -1,3 +1,4 @@
+<section class="card admin-review-detail">
 <h1><%= @question.public_id %></h1>
 
 <p>
@@ -23,19 +24,21 @@
 
 <p>
   <strong>Modalidade:</strong>
-  <%= @question.modality %>
+  <%= ({"true_false"=>"Certo ou errado", "multiple_choice"=>"Múltipla escolha"}[@question.modality]) %>
 </p>
 
 <p>
   <strong>Dificuldade:</strong>
-  <%= @question.difficulty %>
+  <%= ({"not_defined"=>"Não definida", "easy"=>"Fácil", "medium"=>"Média", "hard"=>"Difícil"}[@question.difficulty]) %>
 </p>
 
 <p>
   <strong>Status:</strong>
-  <%= @question.status %>
+  <%= ({"draft"=>"Rascunho", "pending_review"=>"Em revisão", "published"=>"Publicada", "archived"=>"Arquivada"}[@question.status]) %>
 </p>
 
+<% if @question.pipeline_metadata['legal_review_required'] == true %><p>Revisão legislativa sinalizada na importação.</p><% end %>
+<% if @question.pipeline_metadata['classification_review_required'] == true %><p>Revisão de classificação sinalizada na importação.</p><% end %>
 <hr>
 
 <h2>Enunciado</h2>
@@ -44,9 +47,9 @@
   <p><strong>Fonte:</strong> <%= @question.source %></p>
 <% end %>
 
-<p>
+<div class="question-statement">
   <%= render "shared/pipeline_question_content", question: @question %>
-</p>
+</div>
 
 <% if @question.multiple_choice? %>
 
@@ -63,7 +66,7 @@
 
 <p>
   <strong>Gabarito:</strong>
-  <%= @question.correct_answer %>
+  <%= @question.annulled? ? "Anulada" : (@question.true_false? ? {"C"=>"Certo", "E"=>"Errado"}[@question.correct_answer] : @question.correct_answer) %>
 </p>
 
 <hr>
@@ -71,3 +74,4 @@
 <%= link_to "Editar", edit_admin_question_path(@question) %>
 |
 <%= link_to "Voltar", admin_questions_path %>
+</section>

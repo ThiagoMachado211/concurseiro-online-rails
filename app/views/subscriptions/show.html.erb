@@ -1,15 +1,30 @@
-<h1>Concurseiro Online Premium</h1>
-<p>R$ 19,99 por mês. Renovação automática. Cancelamento a qualquer momento.</p>
-<p>Respostas ilimitadas e painel de desempenho.</p>
-<p>Status: <%= @subscription&.status || 'Sem assinatura' %></p>
-<% if MercadoPagoClient.enabled? %>
-  <% if @subscription.nil? || %w[new pending].include?(@subscription.status) %>
-    <%= button_to 'Assinar Premium', subscription_path, method: :post %>
-  <% end %>
-  <% if @subscription&.provider_id.present? %>
-    <%= button_to 'Atualizar status', refresh_subscription_path, method: :post %>
-    <%= button_to 'Cancelar renovação', subscription_path, method: :delete %>
-  <% end %>
-<% else %>
-  <p>Contratação temporariamente indisponível.</p>
-<% end %>
+<section class="premium-page">
+  <header class="premium-hero card">
+    <div><span class="premium-eyebrow">CONCURSEIRO ONLINE PREMIUM</span>
+      <h1>Mais prática. Mais controle sobre seus estudos.</h1>
+      <p>Resolva questões sem limite diário e acompanhe seu desempenho.</p>
+    </div>
+    <div class="premium-status"><strong><%= current_user.paid_access? ? 'Premium ativo' : 'Plano gratuito' %></strong>
+      <% if @membership&.paid_until.present? && @membership.paid_until > Time.current %>
+        <p>Acesso pago até <%= l(@membership.paid_until.to_date, format: :default) %></p>
+      <% end %>
+    </div>
+  </header>
+  <div class="premium-grid">
+    <article class="card premium-plan">
+      <h2>Grátis</h2><p class="premium-price">R$ 0</p>
+      <ul><li><%= User::FREE_DAILY_ANSWER_LIMIT %> respostas por dia</li><li>Filtros e gabaritos</li><li>Histórico do dia atual</li></ul>
+      <%= link_to 'Resolver questões', questions_path, class: 'btn btn-secondary' %>
+    </article>
+    <article class="card premium-plan premium-featured">
+      <span class="premium-eyebrow">PREMIUM</span><h2>Estude sem limite</h2>
+      <p class="premium-price">R$ 19,99 <small>/ mês</small></p>
+      <ul><li>Respostas ilimitadas</li><li>Histórico completo</li><li>Painel de desempenho por disciplina</li></ul>
+      <% if StripeBilling.enabled? %>
+        <%= button_to 'Assinar Premium', subscription_path, method: :post, class: 'btn btn-primary' unless current_user.paid_access? %>
+        <%= button_to 'Gerenciar assinatura', portal_subscription_path, method: :post, class: 'btn btn-secondary' if @membership&.customer_id.present? %>
+      <% else %><p>Contratação temporariamente indisponível.</p><% end %>
+      <p class="premium-note">Renovação automática mensal. Cancelamento a qualquer momento.</p>
+    </article>
+  </div>
+</section>

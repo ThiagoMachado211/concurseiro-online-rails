@@ -1,7 +1,7 @@
 <div class="landing">
   <section class="landing-hero" aria-labelledby="landing-title">
     <div class="landing-intro">
-      <h1 id="landing-title">Questões de concurso com histórico de acertos e erros</h1>
+      <h1 id="landing-title">Prepare-se para concursos com foco no que precisa melhorar</h1>
       <p>Filtre por disciplina, banca ou ano. Confira o gabarito a cada resposta e use seus erros para decidir o que estudar.</p>
       <div class="landing-actions">
         <%= link_to "Criar conta", new_user_registration_path, class: "btn btn-primary" %>
@@ -57,22 +57,30 @@
     <div class="landing-plan-grid">
       <article class="landing-plan card">
         <h3>Grátis</h3>
+        <p class="premium-price">R$ 0</p>
         <p>Para praticar em sessões curtas.</p>
         <ul>
           <li><strong><%= User::FREE_DAILY_ANSWER_LIMIT %> respostas por dia</strong></li>
           <li>Banco de questões com filtros e gabarito</li>
           <li>Histórico do dia atual</li>
         </ul>
+        <%= link_to "Começar grátis", new_user_registration_path, class: "btn btn-secondary" %>
       </article>
       <article class="landing-plan landing-plan-paid card">
-        <h3>Pago</h3>
+        <h3>Premium</h3>
+        <p class="premium-price">R$ 19,99 <small>/ mês</small></p>
         <p>Para fazer listas maiores e acompanhar sua evolução.</p>
         <ul>
           <li><strong>Respostas sem limite diário</strong></li>
           <li>Histórico das últimas 24 horas, 7, 15, 30 e 90 dias, ou todo o período</li>
           <li>Painel de desempenho com gráfico e tópicos para revisar</li>
         </ul>
-        <p class="landing-note">Contratação online ainda indisponível.</p>
+        <p class="landing-note">Renovação automática mensal. Cancelamento a qualquer momento.</p>
+        <% if StripeBilling.enabled? %>
+          <%= link_to "Criar conta para assinar", new_user_registration_path, class: "btn btn-primary" %>
+        <% else %>
+          <p class="landing-note">Contratação temporariamente indisponível.</p>
+        <% end %>
       </article>
     </div>
   </section>

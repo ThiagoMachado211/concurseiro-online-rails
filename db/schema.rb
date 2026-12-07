@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_195000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_223000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -132,6 +132,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_195000) do
     t.index ["subject_id"], name: "index_questions_on_subject_id"
   end
 
+  create_table "stripe_memberships", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "customer_id"
+    t.string "subscription_id"
+    t.string "checkout_id"
+    t.string "attempt_key"
+    t.datetime "attempt_started_at"
+    t.datetime "paid_until"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["customer_id"], name: "index_stripe_memberships_on_customer_id", unique: true
+    t.index ["subscription_id"], name: "index_stripe_memberships_on_subscription_id", unique: true
+    t.index ["user_id"], name: "index_stripe_memberships_on_user_id", unique: true
+  end
+
+  create_table "stripe_receipts", force: :cascade do |t|
+    t.bigint "stripe_membership_id", null: false
+    t.string "invoice_id", null: false
+    t.string "charge_id"
+    t.datetime "period_end"
+    t.boolean "eligible", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["charge_id"], name: "index_stripe_receipts_on_charge_id"
+    t.index ["invoice_id"], name: "index_stripe_receipts_on_invoice_id", unique: true
+    t.index ["stripe_membership_id"], name: "index_stripe_receipts_on_stripe_membership_id"
+  end
+
   create_table "subjects", force: :cascade do |t|
     t.string "name", null: false
     t.datetime "created_at", null: false
@@ -205,6 +233,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_195000) do
   add_foreign_key "questions", "exams"
   add_foreign_key "questions", "question_contexts"
   add_foreign_key "questions", "subjects"
+  add_foreign_key "stripe_memberships", "users"
+  add_foreign_key "stripe_receipts", "stripe_memberships"
   add_foreign_key "subscription_payments", "subscriptions"
   add_foreign_key "subscriptions", "users"
   add_foreign_key "topics", "subjects"

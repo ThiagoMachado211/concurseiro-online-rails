@@ -16,16 +16,20 @@ Rails.application.routes.draw do
 
 
 
-  post "webhooks/mercado_pago", to: "webhooks/mercado_pago#create"
+  post "webhooks/mercado_pago", to: "webhooks/mercado_pago#create" if Rails.env.test?
+  post "webhooks/stripe", to: "webhooks/stripe#create"
 
   resource :subscription, only: [:show, :create, :destroy] do
     post :refresh
+    post :portal
   end
 
   namespace :admin do
     root "dashboard#index"
 
-    resources :questions
+    resources :questions do
+      post :publish_batch, on: :collection
+    end
     resource :question_import, only: [:new, :create]
 
     resources :exam_boards, except: [:show]

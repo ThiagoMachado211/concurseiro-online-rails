@@ -162,6 +162,9 @@
 
 
         <div class="question-statement">
+          <% if question.annulled? %>
+            <p class="question-annulled">Questão anulada pela banca</p>
+          <% end %>
           <%= render "shared/pipeline_question_content", question: question %>
           <% if question.source.present? %>
             <small>Fonte: <%= question.source %></small>
