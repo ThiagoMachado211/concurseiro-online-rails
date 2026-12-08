@@ -80,5 +80,5 @@ Rails.application.configure do
   config.active_record.attributes_for_inspect = [ :id ]
 
   config.hosts = [ app_host ]
-  config.action_dispatch.default_headers["Referrer-Policy"] = "no-referrer"
+  config.action_dispatch.default_headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
 end
