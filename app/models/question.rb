@@ -1,5 +1,6 @@
 class Question < ApplicationRecord
   belongs_to :exam
+  belongs_to :exam_import, optional: true
   belongs_to :subject
   belongs_to :question_context, optional: true
 

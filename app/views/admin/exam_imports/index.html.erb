@@ -1,0 +1,44 @@
+<%= stylesheet_link_tag "exam_imports" %>
+<div class="exam-import-page">
+  <h1>Importacoes de concursos</h1>
+
+  <p>
+    <%= link_to "Nova importacao", new_admin_exam_import_path,
+                class: "exam-import-button" %>
+    <%= link_to "Painel administrativo", admin_root_path %>
+  </p>
+
+  <table class="exam-import-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Prova</th>
+        <th>Status</th>
+        <th>Progresso</th>
+        <th>Questoes</th>
+        <th>Data</th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% @exam_imports.each do |item| %>
+        <tr>
+          <td><%= item.id %></td>
+          <td><%= item.exam.name %></td>
+          <td><%= item.status %></td>
+          <td><%= item.progress %>%</td>
+          <td><%= item.questions_imported %></td>
+          <td><%= item.created_at.strftime("%d/%m/%Y %H:%M") %></td>
+          <td>
+            <%= link_to "Detalhes", admin_exam_import_path(item) %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <% if @exam_imports.empty? %>
+    <p>Nenhuma importacao realizada.</p>
+  <% end %>
+</div>

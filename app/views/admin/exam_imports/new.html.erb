@@ -1,0 +1,68 @@
+<%= stylesheet_link_tag "exam_imports" %>
+<div class="exam-import-page">
+  <h1>Importar concurso</h1>
+
+  <p>Envie os documentos oficiais para alimentar o banco de questoes.</p>
+
+  <p>
+    <%= link_to "Historico de importacoes", admin_exam_imports_path %> |
+    <%= link_to "Cadastrar nova prova", new_admin_exam_path %> |
+    <%= link_to "Painel administrativo", admin_root_path %>
+  </p>
+
+  <% if @exam_import.errors.any? %>
+    <div role="alert">
+      <% @exam_import.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= form_with model: [:admin, @exam_import],
+                local: true,
+                multipart: true,
+                data: { turbo: false } do |f| %>
+
+    <div class="exam-import-field">
+      <%= f.label :exam_id, "Prova" %>
+      <%= f.collection_select :exam_id, @exams, :id, :name,
+                              { prompt: "Selecione a prova" },
+                              { required: true } %>
+    </div>
+
+    <div class="exam-import-field">
+      <%= f.label :notice_pdf, "Edital do concurso" %>
+      <%= f.file_field :notice_pdf,
+                       accept: "application/pdf", required: true %>
+    </div>
+
+    <div class="exam-import-field">
+      <%= f.label :exam_pdf, "Caderno de questoes" %>
+      <%= f.file_field :exam_pdf,
+                       accept: "application/pdf", required: true %>
+    </div>
+
+    <div class="exam-import-field">
+      <%= f.label :answer_key_pdf, "Gabarito definitivo" %>
+      <%= f.file_field :answer_key_pdf,
+                       accept: "application/pdf", required: true %>
+    </div>
+
+    <div class="exam-import-field">
+      <%= f.label :classification_method, "Classificacao" %>
+      <%= f.select :classification_method,
+                   [["Inteligencia artificial", "ai"],
+                    ["Regras sem IA", "rules"]] %>
+    </div>
+
+    <div class="exam-import-notice">
+      Todas as questoes exigirao revisao administrativa
+      antes da publicacao.
+    </div>
+
+    <p>Limite: 30 MB por documento.</p>
+
+    <%= f.submit "Enviar documentos",
+                 class: "exam-import-button" %>
+  <% end %>
+</div>

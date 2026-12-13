@@ -70,3 +70,5 @@ end
 gem "minitest-mock", "~> 5.27", group: :test
 
 gem "stripe", "~> 21.1"
+
+gem "aws-sdk-s3", "~> 1.247", require: false

@@ -1,0 +1,45 @@
+<%= stylesheet_link_tag "exam_imports" %>
+<div class="exam-import-page">
+  <h1>Importacao #<%= @exam_import.id %></h1>
+
+  <p>
+    <%= link_to "Voltar ao historico", admin_exam_imports_path %> |
+    <%= link_to "Nova importacao", new_admin_exam_import_path %>
+  </p>
+
+  <h2><%= @exam_import.exam.name %></h2>
+
+  <div class="exam-import-notice">
+    <p>Status: <strong><%= @exam_import.status %></strong></p>
+    <p>Progresso: <%= @exam_import.progress %>%</p>
+    <progress value="<%= @exam_import.progress %>" max="100"></progress>
+  </div>
+
+  <h2>Documentos recebidos</h2>
+
+  <% {
+    "Edital" => @exam_import.notice_pdf,
+    "Prova" => @exam_import.exam_pdf,
+    "Gabarito" => @exam_import.answer_key_pdf
+  }.each do |label, document| %>
+    <% if document.attached? %>
+      <p>
+        <strong><%= label %>:</strong>
+        <%= document.filename %>
+        (<%= number_to_human_size(document.byte_size) %>)
+      </p>
+    <% end %>
+  <% end %>
+
+  <h2>Resultado</h2>
+
+  <p>Questoes identificadas: <%= @exam_import.questions_found %></p>
+  <p>Questoes importadas: <%= @exam_import.questions_imported %></p>
+  <p>Questoes ignoradas: <%= @exam_import.questions_skipped %></p>
+
+  <% if @exam_import.error_message.present? %>
+    <div role="alert">
+      <%= @exam_import.error_message %>
+    </div>
+  <% end %>
+</div>
