@@ -1,9 +1,3 @@
-<div style="margin: 16px 0;">
-  <%= link_to "Importacao automatizada de concursos",
-              admin_exam_imports_path,
-              class: "exam-import-button" %>
-</div>
-
 <section class="admin-page">
 
   <header class="home-hero card">
@@ -13,7 +7,7 @@
       <div class="home-actions">
         <%= link_to "Revisar questões (#{number_with_delimiter(@pending_review_count, delimiter: ".")})",
                     admin_questions_path(status: "pending_review"), class: "btn btn-primary" %>
-        <%= link_to "Importar PDF", new_admin_question_import_path, class: "btn btn-secondary" %>
+        <%= link_to "Importação automatizada", admin_exam_imports_path, class: "btn btn-secondary" %>
         <%= link_to "Nova questão", new_admin_question_path, class: "btn btn-secondary" %>
       </div>
     </div>

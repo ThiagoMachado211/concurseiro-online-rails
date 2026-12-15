@@ -31,6 +31,6 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "h1", text: "Painel administrativo"
     assert_select "main a[href=?]", admin_questions_path(status: "pending_review")
-    assert_select "main a[href=?]", new_admin_question_import_path
+    assert_select "main a[href=?]", admin_exam_imports_path
   end
 end
