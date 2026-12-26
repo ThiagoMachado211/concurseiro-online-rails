@@ -20,10 +20,24 @@
       <span class="premium-eyebrow">PREMIUM</span><h2>Estude sem limite</h2>
       <p class="premium-price">R$ 19,99 <small>/ mês</small></p>
       <ul><li>Respostas ilimitadas</li><li>Histórico completo</li><li>Painel de desempenho por disciplina</li></ul>
+      <% if StripeBilling.api_mode == :test && StripeBilling.portal_enabled? %>
+        <p class="premium-note" role="status">Ambiente de teste Stripe. Nenhuma cobrança real.</p>
+      <% end %>
       <% if StripeBilling.enabled? %>
         <%= button_to 'Assinar Premium', subscription_path, method: :post, class: 'btn btn-primary' unless current_user.paid_access? %>
-        <%= button_to 'Gerenciar assinatura', portal_subscription_path, method: :post, class: 'btn btn-secondary' if @membership&.customer_id.present? %>
-      <% else %><p>Contratação temporariamente indisponível.</p><% end %>
+        <% unless current_user.paid_access? %>
+          <p class="premium-note">O acesso é liberado após a confirmação do pagamento.</p>
+        <% end %>
+      <% else %>
+        <p>Contratação temporariamente indisponível.</p>
+      <% end %>
+      <% if @membership&.customer_id.present? %>
+        <% if StripeBilling.portal_enabled? %>
+          <%= button_to 'Gerenciar assinatura', portal_subscription_path, method: :post, class: 'btn btn-secondary' %>
+        <% else %>
+          <p class="premium-note">Portal temporariamente indisponível. Contate o suporte para gerenciar sua assinatura.</p>
+        <% end %>
+      <% end %>
       <p class="premium-note">Renovação automática mensal. Cancelamento a qualquer momento.</p>
     </article>
   </div>

@@ -1,6 +1,7 @@
 class SubscriptionsController < ApplicationController
   before_action :authenticate_user!
-  before_action :require_enabled, except: :show
+  before_action :require_checkout_enabled, only: :create
+  before_action :require_portal_enabled, only: [:portal, :destroy]
   rescue_from Stripe::StripeError, StripeBilling::Error do |e|
     Rails.logger.warn("Stripe billing error: #{e.class}")
     redirect_to subscription_path, alert: 'Não foi possível concluir a operação. Tente novamente ou contate o suporte.'
@@ -21,7 +22,10 @@ class SubscriptionsController < ApplicationController
     redirect_to subscription_path
   end
   private
-  def require_enabled
-    redirect_to subscription_path, alert: 'Pagamentos indisponíveis.' unless StripeBilling.enabled?
+  def require_checkout_enabled
+    redirect_to subscription_path, alert: 'Contratação temporariamente indisponível.' unless StripeBilling.enabled?
+  end
+  def require_portal_enabled
+    redirect_to subscription_path, alert: 'Portal temporariamente indisponível. Contate o suporte.' unless StripeBilling.portal_enabled?
   end
 end

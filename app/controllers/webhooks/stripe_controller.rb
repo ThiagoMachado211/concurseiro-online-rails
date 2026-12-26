@@ -5,8 +5,8 @@ module Webhooks
       secret = ENV['STRIPE_WEBHOOK_SECRET'].to_s
       return head :service_unavailable if secret.blank?
       event = ::Stripe::Webhook.construct_event(request.raw_post, request.headers['Stripe-Signature'].to_s, secret)
-      key = ENV.fetch('STRIPE_SECRET_KEY')
-      return head :bad_request unless event.livemode == key.start_with?('sk_live_')
+      return head :service_unavailable unless StripeBilling.webhook_ready?
+      return head :bad_request unless event.livemode == (StripeBilling.api_mode == :live)
       StripeBilling.event(event)
       head :ok
     rescue ::Stripe::SignatureVerificationError, JSON::ParserError

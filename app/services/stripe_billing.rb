@@ -1,21 +1,86 @@
+require 'uri'
+
 class StripeBilling
   class Error < StandardError; end
   VERSION = '2024-06-20'
-  def self.enabled?
-    ENV['STRIPE_ENABLED'] == 'true' && %w[STRIPE_SECRET_KEY STRIPE_PRICE_ID STRIPE_WEBHOOK_SECRET APP_BASE_URL].all? { |k| ENV[k].present? }
+
+  # Production never accepts sandbox payments. Local environments never use
+  # live keys. Production live access requires an independent explicit opt-in.
+  def self.api_mode
+    key = ENV['STRIPE_SECRET_KEY'].to_s
+    if Rails.env.production?
+      return :live if ENV['STRIPE_LIVE_ENABLED'] == 'true' && key.match?(/\A(?:sk|rk)_live_[A-Za-z0-9_]+\z/)
+    elsif Rails.env.test? || Rails.env.development?
+      return :test if key.match?(/\A(?:sk|rk)_test_[A-Za-z0-9_]+\z/)
+    end
+    nil
   end
+
+  def self.webhook_ready?
+    api_mode.present? &&
+      ENV['STRIPE_WEBHOOK_SECRET'].to_s.match?(/\Awhsec_[A-Za-z0-9_]+\z/) &&
+      ENV['STRIPE_PRICE_ID'].to_s.match?(/\Aprice_[A-Za-z0-9_]+\z/)
+  end
+
+  # The sales switch controls new signups, not management or payment events
+  # of existing subscribers. Keep the live opt-in and keys configured when
+  # pausing new sales so that renewals, refunds and cancellation still work.
+  def self.enabled?
+    ENV['STRIPE_ENABLED'] == 'true' && portal_enabled?
+  end
+
+  def self.portal_enabled?
+    webhook_ready? && valid_base_url?
+  end
+
+  def self.valid_base_url?
+    uri = URI.parse(ENV['APP_BASE_URL'].to_s)
+    return false unless uri.is_a?(URI::HTTP) && uri.host.present?
+    return false unless uri.userinfo.nil? && uri.query.nil? && uri.fragment.nil? &&
+      ['', '/'].include?(uri.path)
+
+    if Rails.env.production?
+      uri.is_a?(URI::HTTPS) && uri.port == 443 &&
+        ENV['APP_HOST'].present? && uri.host.casecmp?(ENV['APP_HOST'])
+    else
+      uri.is_a?(URI::HTTPS) || %w[localhost 127.0.0.1 ::1].include?(uri.hostname)
+    end
+  rescue URI::InvalidURIError, ArgumentError
+    false
+  end
+
   def self.options
+    raise Error, 'Ambiente Stripe não autorizado.' unless api_mode
     { api_key: ENV.fetch('STRIPE_SECRET_KEY'), stripe_version: VERSION }
   end
+
   def self.price_id
     ENV.fetch('STRIPE_PRICE_ID')
   end
+
   def self.base_url
+    raise Error, 'URL de retorno inválida.' unless valid_base_url?
     ENV.fetch('APP_BASE_URL').delete_suffix('/')
   end
+
+  # The initial commercial release uses the default Stripe-hosted pages.
+  def self.trusted_url!(value, expected_host)
+    uri = URI.parse(value.to_s)
+    unless uri.is_a?(URI::HTTPS) && uri.host == expected_host &&
+           uri.port == 443 && uri.userinfo.nil?
+      raise Error, 'Destino Stripe inválido.'
+    end
+    value
+  rescue URI::InvalidURIError, ArgumentError
+    raise Error, 'Destino Stripe inválido.'
+  end
+
   def self.checkout(user)
+    raise Error, 'Contratação indisponível.' unless enabled?
     membership = user.with_lock do
       user.reload
+      raise Error, 'Acesso pago já ativo.' if user.paid_access?
+      raise Error, 'Conta inativa.' unless user.active?
       user.stripe_membership || user.create_stripe_membership!
     end
 
@@ -44,7 +109,7 @@ class StripeBilling
           membership.checkout_id, options
         )
 
-        return session.url if session.status == 'open'
+        return trusted_url!(session.url, 'checkout.stripe.com') if session.status == 'open'
 
         if session.status == 'complete'
           if session.subscription.blank?
@@ -91,7 +156,7 @@ class StripeBilling
           membership.checkout_id, options
         )
 
-        return session.url if session.status == 'open'
+        return trusted_url!(session.url, 'checkout.stripe.com') if session.status == 'open'
 
         raise Error, 'Contratacao ja iniciada.'
       end
@@ -122,8 +187,12 @@ class StripeBilling
       unless price.active &&
              price.currency == 'brl' &&
              price.unit_amount == 1999 &&
+             price.type == 'recurring' &&
+             price.billing_scheme == 'per_unit' &&
              price.recurring&.interval == 'month' &&
-             price.recurring.interval_count == 1
+             price.recurring.interval_count == 1 &&
+             price.recurring.usage_type == 'licensed' &&
+             price.recurring.trial_period_days.to_i == 0
         raise Error, 'Preco invalido.'
       end
 
@@ -151,13 +220,17 @@ class StripeBilling
 
       membership.update!(checkout_id: session.id)
 
-      session.url
+      trusted_url!(session.url, 'checkout.stripe.com')
     end
   end
 
   def self.portal(membership)
+    raise Error, 'Portal indisponível.' unless portal_enabled?
     raise Error, 'Nenhum cliente Stripe.' unless membership&.customer_id.present?
-    Stripe::BillingPortal::Session.create({customer: membership.customer_id, return_url: base_url + '/subscription'}, options).url
+    session = Stripe::BillingPortal::Session.create(
+      {customer: membership.customer_id, return_url: base_url + '/subscription'}, options
+    )
+    trusted_url!(session.url, 'billing.stripe.com')
   end
   def self.invoice(id)
     invoice = Stripe::Invoice.retrieve(id, options)
@@ -169,7 +242,11 @@ class StripeBilling
       raise Error, 'Assinatura incompatível.' unless sub.customer == membership.customer_id && sub.metadata['membership_id'] == membership.id.to_s
       line = invoice.lines.data.find { |l| l.price&.id == price_id && l.quantity == 1 && !l.proration }
       charge = Stripe::Charge.retrieve(invoice.charge, options) if invoice.charge.present?
-      valid = line && invoice.status == 'paid' && invoice.currency == 'brl' && invoice.amount_paid == 1999 && charge && charge.paid && charge.currency == 'brl' && charge.amount == 1999 && charge.amount_refunded == 0 && !charge.disputed
+      valid = line && invoice.status == 'paid' && invoice.currency == 'brl' &&
+        invoice.amount_paid == 1999 && charge && charge.paid && charge.captured &&
+        charge.currency == 'brl' && charge.amount == 1999 && charge.amount_captured == 1999 &&
+        charge.customer == membership.customer_id && charge.invoice == invoice.id &&
+        charge.amount_refunded == 0 && !charge.disputed
       receipt = membership.stripe_receipts.find_or_initialize_by(invoice_id: invoice.id)
       receipt.update!(charge_id: invoice.charge, eligible: !!valid, period_end: valid ? Time.at(line.period.end).utc : nil)
       membership.update!(paid_until: membership.stripe_receipts.where(eligible: true).maximum(:period_end))

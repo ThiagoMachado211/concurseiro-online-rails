@@ -1,4 +1,4 @@
-﻿require 'test_helper'
+require 'test_helper'
 require 'minitest/mock'
 require 'ostruct'
 
@@ -7,12 +7,16 @@ class StripeCheckoutTest < ActiveSupport::TestCase
     @previous_env = ENV.to_h.slice(
       'STRIPE_SECRET_KEY',
       'STRIPE_PRICE_ID',
-      'APP_BASE_URL'
+      'APP_BASE_URL',
+      'STRIPE_ENABLED',
+      'STRIPE_WEBHOOK_SECRET'
     )
 
-    ENV['STRIPE_SECRET_KEY'] = 'sk_test_mock'
+    ENV['STRIPE_SECRET_KEY'] = 'sk_test_release_mock'
     ENV['STRIPE_PRICE_ID'] = 'price_mock'
     ENV['APP_BASE_URL'] = 'http://localhost:3000'
+    ENV['STRIPE_ENABLED'] = 'true'
+    ENV['STRIPE_WEBHOOK_SECRET'] = 'whsec_release_mock'
 
     @user = User.create!(
       name: 'Checkout Teste',
@@ -30,9 +34,13 @@ class StripeCheckoutTest < ActiveSupport::TestCase
       active: true,
       currency: 'brl',
       unit_amount: 1999,
+      type: 'recurring',
+      billing_scheme: 'per_unit',
       recurring: OpenStruct.new(
         interval: 'month',
-        interval_count: 1
+        interval_count: 1,
+        usage_type: 'licensed',
+        trial_period_days: nil
       )
     )
 
@@ -49,6 +57,8 @@ class StripeCheckoutTest < ActiveSupport::TestCase
       STRIPE_SECRET_KEY
       STRIPE_PRICE_ID
       APP_BASE_URL
+      STRIPE_ENABLED
+      STRIPE_WEBHOOK_SECRET
     ].each do |key|
       ENV[key] = @previous_env[key]
     end
@@ -174,6 +184,41 @@ class StripeCheckoutTest < ActiveSupport::TestCase
     end
 
     assert_nil @membership.reload.checkout_id
+  end
+
+  test 'checkout cannot run when new sales are paused' do
+    ENV['STRIPE_ENABLED'] = 'false'
+    assert_raises(StripeBilling::Error) { StripeBilling.checkout(@user) }
+    assert_nil @membership.reload.checkout_id
+  end
+
+  test 'metered price is rejected' do
+    @price.recurring.usage_type = 'metered'
+    Stripe::Price.stub(:retrieve, @price) do
+      assert_raises(StripeBilling::Error) { StripeBilling.checkout(@user) }
+    end
+    assert_nil @membership.reload.checkout_id
+  end
+
+  test 'price with trial is rejected' do
+    @price.recurring.trial_period_days = 7
+    Stripe::Price.stub(:retrieve, @price) do
+      assert_raises(StripeBilling::Error) { StripeBilling.checkout(@user) }
+    end
+  end
+
+  test 'paid user cannot create another checkout' do
+    @user.update!(paid_access: true)
+    assert_raises(StripeBilling::Error) { StripeBilling.checkout(@user) }
+    assert_nil @membership.reload.checkout_id
+  end
+
+  test 'existing session destination must be Stripe HTTPS' do
+    @membership.update!(checkout_id: 'cs_checkout')
+    @session.url = 'https://checkout.stripe.com.example.test/checkout'
+    Stripe::Checkout::Session.stub(:retrieve, @session) do
+      assert_raises(StripeBilling::Error) { StripeBilling.checkout(@user) }
+    end
   end
 
   test 'old unresolved attempt is blocked' do

@@ -1,4 +1,4 @@
-﻿require 'test_helper'
+require 'test_helper'
 require 'minitest/mock'
 require 'ostruct'
 
@@ -7,7 +7,7 @@ class StripeFinancialTest < ActiveSupport::TestCase
     @old_key = ENV['STRIPE_SECRET_KEY']
     @old_price = ENV['STRIPE_PRICE_ID']
 
-    ENV['STRIPE_SECRET_KEY'] = 'sk_test_mock'
+    ENV['STRIPE_SECRET_KEY'] = 'sk_test_release_mock'
     ENV['STRIPE_PRICE_ID'] = 'price_mock'
 
     @user = User.create!(
@@ -45,6 +45,10 @@ class StripeFinancialTest < ActiveSupport::TestCase
     refunded: 0,
     disputed: false,
     price: 'price_mock',
+    captured: true,
+    amount_captured: amount,
+    charge_customer: 'cus_mock',
+    charge_invoice: id,
     period_end: 30.days.from_now
   )
     line = OpenStruct.new(
@@ -67,8 +71,12 @@ class StripeFinancialTest < ActiveSupport::TestCase
 
     charge = OpenStruct.new(
       paid: status == 'paid',
+      captured: captured,
       currency: currency,
       amount: amount,
+      amount_captured: amount_captured,
+      customer: charge_customer,
+      invoice: charge_invoice,
       amount_refunded: refunded,
       disputed: disputed
     )
@@ -175,6 +183,26 @@ class StripeFinancialTest < ActiveSupport::TestCase
     process_invoice(disputed: false)
 
     assert @user.paid_access?
+  end
+
+  test 'uncaptured charge does not grant premium' do
+    process_invoice(captured: false, amount_captured: 0)
+    refute @user.paid_access?
+  end
+
+  test 'partial capture does not grant premium' do
+    process_invoice(amount_captured: 1500)
+    refute @user.paid_access?
+  end
+
+  test 'charge for another customer does not grant premium' do
+    process_invoice(charge_customer: 'cus_other')
+    refute @user.paid_access?
+  end
+
+  test 'charge for another invoice does not grant premium' do
+    process_invoice(charge_invoice: 'in_other')
+    refute @user.paid_access?
   end
 
   test 'incorrect amount does not grant premium' do

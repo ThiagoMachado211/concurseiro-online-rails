@@ -1,4 +1,4 @@
-﻿require 'test_helper'
+require 'test_helper'
 require 'minitest/mock'
 require 'openssl'
 
@@ -6,14 +6,20 @@ class StripeWebhookSecurityTest < ActionDispatch::IntegrationTest
   setup do
     @old_secret = ENV['STRIPE_WEBHOOK_SECRET']
     @old_key = ENV['STRIPE_SECRET_KEY']
+    @old_price = ENV['STRIPE_PRICE_ID']
+    @old_enabled = ENV['STRIPE_ENABLED']
 
-    ENV['STRIPE_WEBHOOK_SECRET'] = 'whsec_mock'
-    ENV['STRIPE_SECRET_KEY'] = 'sk_test_mock'
+    ENV['STRIPE_WEBHOOK_SECRET'] = 'whsec_release_mock'
+    ENV['STRIPE_SECRET_KEY'] = 'sk_test_release_mock'
+    ENV['STRIPE_PRICE_ID'] = 'price_mock'
+    ENV['STRIPE_ENABLED'] = 'false'
   end
 
   teardown do
     ENV['STRIPE_WEBHOOK_SECRET'] = @old_secret
     ENV['STRIPE_SECRET_KEY'] = @old_key
+    ENV['STRIPE_PRICE_ID'] = @old_price
+    ENV['STRIPE_ENABLED'] = @old_enabled
   end
 
   def send_event(livemode: false, valid: true)
@@ -31,7 +37,7 @@ class StripeWebhookSecurityTest < ActionDispatch::IntegrationTest
 
     signature = OpenSSL::HMAC.hexdigest(
       'SHA256',
-      valid ? 'whsec_mock' : 'wrong_secret',
+      valid ? 'whsec_release_mock' : 'wrong_secret',
       "#{timestamp}.#{payload}"
     )
 
@@ -63,6 +69,22 @@ class StripeWebhookSecurityTest < ActionDispatch::IntegrationTest
 
     assert_response :ok
     assert called
+  end
+
+  test 'live key in test environment is rejected before processing' do
+    ENV['STRIPE_SECRET_KEY'] = 'sk_live_release_mock'
+    StripeBilling.stub(:event, ->(*) { flunk 'Webhook must not be processed' }) do
+      send_event(livemode: true)
+    end
+    assert_response :service_unavailable
+  end
+
+  test 'valid webhook is not accepted with missing price configuration' do
+    ENV.delete('STRIPE_PRICE_ID')
+    StripeBilling.stub(:event, ->(*) { flunk 'Webhook must not be processed' }) do
+      send_event
+    end
+    assert_response :service_unavailable
   end
 
   test 'processing failure returns retryable response' do
