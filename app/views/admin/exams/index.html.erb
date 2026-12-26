@@ -1,65 +1,47 @@
-<h1>Provas</h1>
+<section class="admin-resource-page">
+  <header class="resource-header">
+    <div>
+      <h1 class="page-title">Provas</h1>
+      <p class="page-description">Cadastre as provas e acompanhe o conteúdo disponível e em revisão.</p>
+    </div>
+    <%= link_to "+ Nova prova", new_admin_exam_path, class: "btn btn-primary" %>
+  </header>
 
-<p>
-  <%= link_to "Nova prova", new_admin_exam_path %>
-</p>
-
-<p>
-  <strong><%= @exams.count %></strong>
-  provas cadastradas.
-</p>
-
-<table>
-  <thead>
-    <tr>
-      <th>Prova</th>
-      <th>Ano</th>
-      <th>Banca</th>
-      <th>Instituição</th>
-      <th>Cargo</th>
-      <th>Ações</th>
-    </tr>
-  </thead>
-
-  <tbody>
-    <% @exams.each do |exam| %>
-      <tr>
-        <td><%= exam.name %></td>
-        <td><%= exam.year %></td>
-
-        <td>
-          <%= exam.exam_board&.acronym.presence ||
-              exam.exam_board&.name %>
-        </td>
-
-        <td>
-          <%= exam.institution&.acronym.presence ||
-              exam.institution&.name %>
-        </td>
-
-        <td>
-          <%= exam.position&.name %>
-        </td>
-
-        <td>
-          <%= link_to "Editar",
-                      edit_admin_exam_path(exam) %>
-
-          <%= button_to "Excluir",
-                        admin_exam_path(exam),
-                        method: :delete,
-                        form: {
-                          data: {
-                            turbo_confirm: "Tem certeza?"
-                          }
-                        } %>
-        </td>
-      </tr>
+  <div class="card resource-content">
+    <% if @exams.any? %>
+      <div class="admin-table-wrapper">
+        <table class="admin-table">
+          <thead>
+            <tr><th>Prova</th><th>Banca / instituição</th><th>Ano e nível</th><th>Questões</th><th>Ações</th></tr>
+          </thead>
+          <tbody>
+            <% @exams.each do |exam| %>
+              <% total = @exam_counts.fetch(exam.id, 0) %>
+              <tr data-exam-id="<%= exam.id %>">
+                <td><strong><%= exam.name %></strong><p><%= exam.position.name %></p></td>
+                <td><%= exam.exam_board.acronym.presence || exam.exam_board.name %><p><%= exam.institution.name %></p></td>
+                <td><%= exam.year %><p><%= {"not_informed"=>"Não informado","elementary"=>"Fundamental","high_school"=>"Médio","technical"=>"Técnico","higher_education"=>"Superior"}.fetch(exam.level, "Não informado") %></p></td>
+                <td><strong><%= total %> cadastradas</strong><p><%= @published_counts.fetch(exam.id, 0) %> publicadas · <%= @pending_counts.fetch(exam.id, 0) %> em revisão</p></td>
+                <td>
+                  <div class="table-actions">
+                    <%= link_to "Revisar", admin_questions_path(exam_id: exam.id, status: "pending_review"), class: "table-action-link" %>
+                    <%= link_to "Ver todas", admin_questions_path(exam_id: exam.id), class: "table-action-link" %>
+                    <%= link_to "Importar CSV", new_admin_structured_question_import_path(exam_id: exam.id), class: "table-action-link" %>
+                    <%= link_to "Editar", edit_admin_exam_path(exam), class: "table-action-link" %>
+                    <% if total.zero? && @import_counts.fetch(exam.id, 0).zero? %>
+                      <%= button_to "Excluir", admin_exam_path(exam), method: :delete, class: "table-action-delete",
+                                    form: { data: { turbo_confirm: "Excluir esta prova vazia?" } } %>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="empty-state"><p>Nenhuma prova cadastrada.</p></div>
     <% end %>
-  </tbody>
-</table>
-
-<p>
-  <%= link_to "Voltar para Administração",
-              admin_root_path %>
-</p>
+  </div>
+  <div class="resource-footer"><%= link_to "← Voltar para Administração", admin_root_path, class: "back-link" %></div>
+</section>

@@ -61,16 +61,17 @@
   </p>
 
   <p>
-    <%= f.label :education_level, "Nível de escolaridade" %><br>
+    <%= f.label :level, "Nível de escolaridade" %><br>
 
     <%= f.select(
-          :education_level,
+          :level,
           [
-            ["Fundamental", "fundamental"],
-            ["Médio", "medium"],
-            ["Superior", "higher"]
-          ],
-          { include_blank: "Selecione" }
+            ["Não informado", "not_informed"],
+            ["Fundamental", "elementary"],
+            ["Médio", "high_school"],
+            ["Técnico", "technical"],
+            ["Superior", "higher_education"]
+          ]
         ) %>
   </p>
 

@@ -6,6 +6,10 @@ class Admin::ExamsController < Admin::BaseController
     @exams = Exam
                .includes(:exam_board, :institution, :position)
                .order(year: :desc, name: :asc)
+    @exam_counts = Question.group(:exam_id).count
+    @published_counts = Question.published.group(:exam_id).count
+    @pending_counts = Question.pending_review.group(:exam_id).count
+    @import_counts = ExamImport.group(:exam_id).count
   end
 
   def new
@@ -36,9 +40,9 @@ class Admin::ExamsController < Admin::BaseController
   end
 
   def destroy
-    if @exam.questions.exists?
+    if @exam.questions.exists? || ExamImport.exists?(exam_id: @exam.id)
       redirect_to admin_exams_path,
-                  alert: "Esta prova possui questões e não pode ser excluída."
+                  alert: "Esta prova possui questões ou importações e não pode ser excluída."
       return
     end
 
@@ -67,7 +71,7 @@ class Admin::ExamsController < Admin::BaseController
       :exam_board_id,
       :institution_id,
       :position_id,
-      :education_level
+      :level
     )
   end
 end

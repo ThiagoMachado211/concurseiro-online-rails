@@ -1,0 +1,52 @@
+<section class="admin-resource-page">
+  <header class="resource-header">
+    <div>
+      <h1 class="page-title">Importar questões por CSV</h1>
+      <p class="page-description">Lotes Certo / Errado, sem IA. Todas as novas questões entram em revisão.</p>
+    </div>
+    <%= link_to "Voltar às questões", admin_questions_path, class: "btn btn-secondary" %>
+  </header>
+
+  <section class="card structured-import-card">
+    <%= form_with url: admin_structured_question_import_path, method: :post, multipart: true, local: true do |f| %>
+      <div class="form-group">
+        <%= f.label :exam_id, "Prova" %>
+        <%= f.select :exam_id, options_from_collection_for_select(@exams, :id, :name, @exam_id),
+                     { prompt: "Selecione uma prova" }, { required: true, class: "form-control" } %>
+        <%= link_to "Cadastrar uma prova", new_admin_exam_path, class: "back-link" %>
+      </div>
+      <div class="form-group">
+        <%= f.label :csv_file, "Arquivo CSV em UTF-8 (até 2 MB, 300 itens)" %>
+        <%= f.file_field :csv_file, accept: ".csv,text/csv", required: true, class: "form-control" %>
+      </div>
+      <p>Utilize o separador ponto e vírgula. A disciplina e o assunto devem existir no cadastro. Para assuntos ambíguos, use o caminho completo (Pai &gt; Filho).</p>
+      <p>Para anulação ou desatualização, use 1; caso contrário, 0. Deixe o gabarito vazio somente nas anuladas. Itens divergentes com número já cadastrado bloqueiam o lote; itens idênticos são preservados.</p>
+      <details>
+        <summary>Modelo de cabeçalho e exemplo fictício</summary>
+        <pre class="structured-import-example">numero;disciplina;assunto;enunciado;gabarito;anulada;desatualizada;fonte;texto_apoio
+1;Matemática;Aritmética;2 + 2 = 4.;C;0;0;Exemplo fictício;</pre>
+        <p>O campo texto_apoio é opcional. CSV não incorpora imagens: confira os materiais originais antes da revisão.</p>
+      </details>
+      <div class="structured-import-actions">
+        <%= button_tag "Validar arquivo (sem salvar)", type: "submit", name: "operation", value: "preview", class: "btn btn-secondary" %>
+        <label><%= check_box_tag :confirm_import, "1", false %> Confirmo o envio para revisão (não publica).</label>
+        <%= button_tag "Importar para revisão", type: "submit", name: "operation", value: "import", class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </section>
+
+  <% if @result %>
+    <section class="card structured-import-card">
+      <h2>Validação concluída, sem gravar questões</h2>
+      <p><strong><%= @result[:total] %></strong> itens · <%= @result[:new_count] %> novos · <%= @result[:repeated] %> idênticos · <%= @result[:annulled] %> anulados · <%= @result[:outdated] %> desatualizados</p>
+      <h3>Prévia de até cinco itens</h3>
+      <% @result[:sample].each do |item| %>
+        <div class="structured-import-preview">
+          <strong>Item <%= item[:number] %> — <%= item[:annulled] ? "Anulada" : item[:correct_answer] %><%= " · Desatualizada" if item[:outdated] %></strong>
+          <p><%= item[:statement] %></p>
+        </div>
+      <% end %>
+      <p>Para importar, selecione novamente o mesmo arquivo e confirme o envio. Todo o conteúdo será revalidado no servidor.</p>
+    </section>
+  <% end %>
+</section>

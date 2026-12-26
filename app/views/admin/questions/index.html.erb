@@ -11,13 +11,15 @@
     </div>
 
     <div>
+      <%= link_to "Provas", admin_exams_path, class: "btn btn-secondary" %>
+      <%= link_to "Importar CSV", new_admin_structured_question_import_path(exam_id: params[:exam_id]), class: "btn btn-primary" %>
       <%= link_to "Importar PDF", new_admin_question_import_path, class: "btn btn-secondary" %>
       <% if params[:status] == "pending_review" %>
         <%= link_to "Todas as questões", admin_questions_path, class: "btn btn-secondary" %>
       <% else %>
         <%= link_to "Em revisão", admin_questions_path(status: "pending_review"), class: "btn btn-secondary" %>
       <% end %>
-      <%= link_to "+ Nova questão", new_admin_question_path, class: "btn btn-primary" %>
+      <%= link_to "+ Nova questão", new_admin_question_path(exam_id: params[:exam_id]), class: "btn btn-primary" %>
     </div>
 
   </header>
@@ -29,14 +31,17 @@
     <label>Disciplina <%= f.select :subject_id, options_from_collection_for_select(@subjects, :id, :name, params[:subject_id]), include_blank: 'Todas' %></label>
     <label>Status <%= f.select :status, options_for_select([['Rascunho','draft'],['Em revisão','pending_review'],['Publicada','published'],['Arquivada','archived']], params[:status]), include_blank: 'Todos' %></label>
     <label>Por página <%= f.select :per_page, options_for_select([25,50,100], @per_page) %></label>
-    <% {'annulled'=>'Anuladas', 'images'=>'Com imagens', 'legal_review_required'=>'Revisão legislativa', 'classification_review_required'=>'Revisão de classificação'}.each do |key, label| %>
+    <% {'annulled'=>'Anuladas', 'outdated'=>'Desatualizadas', 'images'=>'Com imagens', 'legal_review_required'=>'Revisão legislativa', 'classification_review_required'=>'Revisão de classificação'}.each do |key, label| %>
       <label><%= check_box_tag key, '1', params[key] == '1' %> <%= label %></label>
     <% end %>
     <%= f.submit 'Filtrar', class: 'btn btn-primary' %>
     <%= link_to 'Limpar', admin_questions_path, class: 'btn btn-secondary' %>
   <% end %>
   <%= form_with url: publish_batch_admin_questions_path, method: :post, id: 'publish-batch', local: true, data: { confirm: 'Publicar as questões selecionadas?' } do %>
-    <label><%= check_box_tag :review_confirmed, '1', false, required: true %> Confirmo que revisei o conteúdo, classificação, legislação e direitos de uso de cada questão selecionada.</label>
+    <%= hidden_field_tag :review_exam_id, params[:exam_id] %>
+    <label><%= check_box_tag :review_confirmed, '1', false, required: true %> Confirmo que revisei o conteúdo, gabarito, classificação, legislação e direitos de uso de cada questão selecionada.</label>
+    <label><%= check_box_tag :include_annulled, '1', false %> Incluir itens oficialmente anulados selecionados (sem pontuação).</label>
+    <button type="button" class="btn btn-secondary" data-select-review-page="1">Marcar / desmarcar elegíveis da página</button>
     <%= submit_tag 'Publicar selecionadas', class: 'btn btn-primary' %>
   <% end %>
 
@@ -67,7 +72,7 @@
 
           <thead>
             <tr>
-              <th>Selecionar</th><th>ID</th>
+              <th>Selecionar</th><th>ID</th><th>Prova / item</th>
               <th>Disciplina</th>
               <th>Banca</th>
               <th>Ano</th>
@@ -83,7 +88,7 @@
 
               <tr>
 
-                <td><% if question.pending_review? && !question.annulled? && !question.outdated? && question.true_false? && %w[C E].include?(question.correct_answer) %><%= check_box_tag "question_ids[]", question.id, false, form: "publish-batch", aria: {label: question.public_id} %><% end %></td>
+                <td><% if question.review_batch_eligible?(include_annulled: true) %><%= check_box_tag "question_ids[]", question.id, false, form: "publish-batch", data: { review_item: true, annulled: question.annulled? }, aria: {label: question.public_id} %><% end %></td>
                 <td>
                   <%= link_to question.public_id,
                               admin_question_path(question),
@@ -91,6 +96,7 @@
                 </td>
 
 
+                <td><%= question.exam.name %><% if question.number %> · <%= question.number %><% end %></td>
                 <td>
                   <strong class="table-primary-text">
                     <%= question.subject.name %>

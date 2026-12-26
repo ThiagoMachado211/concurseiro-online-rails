@@ -124,7 +124,7 @@
             :topic_ids,
             @topics,
             :id,
-            :name,
+            ->(topic) { "#{topic.subject.name} — #{topic.name}" },
             {},
             {
               multiple: true,
@@ -355,6 +355,13 @@
 
   </section>
 
+
+  <section class="form-section card">
+    <label class="checkbox-option">
+      <%= check_box_tag :manual_review_confirmed, "1", false %>
+      Confirmo a revisão do conteúdo, gabarito, classificação, legislação e direitos de uso (obrigatório para publicar).
+    </label>
+  </section>
 
   <!-- ACTIONS -->
 

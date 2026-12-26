@@ -33,6 +33,7 @@ Rails.application.routes.draw do
       post :publish_batch, on: :collection
     end
     resource :question_import, only: [:new, :create]
+    resource :structured_question_import, only: [:new, :create]
     resources :exam_imports, only: [:index, :new, :create, :show]
 
     resources :exam_boards, except: [:show]

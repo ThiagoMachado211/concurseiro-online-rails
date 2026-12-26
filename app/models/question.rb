@@ -54,6 +54,27 @@ class Question < ApplicationRecord
     format("Q%06d", id)
   end
 
+  def review_answer_valid?
+    return correct_answer.blank? || %w[C E].include?(correct_answer) if annulled? && true_false?
+    return %w[C E].include?(correct_answer) if true_false?
+
+    alternatives = question_alternatives.reject(&:marked_for_destruction?).select { |a| a.text.present? }
+    letters = alternatives.map(&:letter)
+    letters.uniq.size >= 2 && (annulled? || letters.include?(correct_answer))
+  end
+
+  def review_batch_eligible?(include_annulled: false)
+    pending_review? && true_false? && !outdated? &&
+      (!annulled? || include_annulled) && review_answer_valid? &&
+      topics.all? { |topic| topic.subject_id == subject_id }
+  end
+
+  def register_manual_review(user)
+    self.pipeline_metadata = pipeline_metadata.merge(
+      "manual_review" => { "reviewed_at" => Time.current.iso8601, "reviewed_by_id" => user.id }
+    )
+  end
+
   private
 
   def validate_published_true_false_answer?
