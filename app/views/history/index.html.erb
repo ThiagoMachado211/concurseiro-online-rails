@@ -99,6 +99,10 @@
   </section>
 
 
+  <% if @ungraded_attempts.positive? %>
+    <p class="card answer-quota"><%= @ungraded_attempts %> resposta(s) sem correção (incluindo anuladas), fora dos acertos, erros e aproveitamento.</p>
+  <% end %>
+
   <!-- DESEMPENHO POR DISCIPLINA -->
   <section class="dashboard-section">
 
@@ -265,7 +269,9 @@
               </div>
 
 
-              <% if attempt.correct? %>
+              <% if attempt.question.annulled? || attempt.correct.nil? %>
+                <span class="attempt-status candidate-neutral-status"><%= attempt.question.annulled? ? "Anulada" : "Sem correção" %></span>
+              <% elsif attempt.correct? %>
 
                 <span class="attempt-status attempt-status-success">
                   ✓ Correta

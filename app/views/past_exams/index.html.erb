@@ -1,0 +1,32 @@
+<section class="questions-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Provas anteriores</h1>
+      <p class="page-description">Estude por prova, na ordem original dos itens, com correção imediata.</p>
+    </div>
+  </header>
+
+  <% if @exams.empty? %>
+    <div class="card exam-catalogue-card">
+      <p>Ainda não há provas com questões publicadas.</p>
+      <%= link_to "Resolver questões", questions_path, class: "btn btn-secondary" %>
+    </div>
+  <% else %>
+    <div class="exam-catalogue-grid">
+      <% @exams.each do |exam| %>
+        <% progress = @progress.fetch(exam.id) %>
+        <article class="card exam-catalogue-card" data-exam-id="<%= exam.id %>">
+          <span class="exam-catalogue-meta"><%= exam.exam_board.name %> · <%= exam.year %></span>
+          <h2><%= exam.name %></h2>
+          <p><%= exam.institution.name %> · <%= exam.position.name %></p>
+          <div class="exam-catalogue-progress">
+            <strong><%= progress[:answered] %> de <%= progress[:total] %> questões disponíveis respondidas</strong>
+            <progress value="<%= progress[:answered] %>" max="<%= [progress[:total], 1].max %>" aria-label="Questões respondidas"></progress>
+          </div>
+          <% label = progress[:answered].zero? ? "Iniciar estudo" : (progress[:answered] == progress[:total] ? "Revisar prova" : "Continuar estudo") %>
+          <%= link_to label, questions_path(exam_id: exam.id), class: "btn btn-primary" %>
+        </article>
+      <% end %>
+    </div>
+  <% end %>
+</section>

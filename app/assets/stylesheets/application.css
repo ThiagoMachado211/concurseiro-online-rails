@@ -2866,3 +2866,23 @@ textarea.form-control {
 .admin-review-pagination { display:flex; gap:16px; align-items:center; justify-content:center; margin:20px 0; }
 .admin-review-detail { padding:24px; }
 .pipeline-content { overflow-wrap:break-word; }
+
+/* Commercial release: exam catalogue and candidate navigation */
+.exam-catalogue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.exam-catalogue-card { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.exam-catalogue-card h2 { margin: 0; overflow-wrap: anywhere; font-size: 1.15rem; }
+.exam-catalogue-card p { margin: 0; color: var(--text-secondary, #cbd5e1); }
+.exam-catalogue-meta { color: var(--primary-light); font-size: .9rem; }
+.exam-catalogue-progress { display: grid; gap: 8px; margin-top: auto; }
+.exam-catalogue-card .btn { align-self: flex-start; }
+.exam-study-progress { display: grid; gap: 10px; padding: 20px; margin-bottom: 18px; }
+.exam-study-progress progress, .exam-catalogue-progress progress { width: 100%; height: 12px; accent-color: var(--primary); }
+.candidate-pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; margin: 18px 0; }
+.exam-study-progress .candidate-pagination { justify-content: flex-start; margin: 0; }
+.candidate-readonly-option { display: flex; align-items: baseline; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.candidate-readonly-option span { overflow-wrap: anywhere; }
+.candidate-neutral-status { color: #fbbf24; }
+@media (max-width: 520px) {
+  .exam-catalogue-card { padding: 16px; }
+  .candidate-pagination { gap: 8px; }
+}

@@ -10,6 +10,6 @@ class HomeController < ApplicationController
     @daily_summary = !current_user.paid_access?
     attempts = @daily_summary ? current_user.attempts.on_study_day : current_user.attempts
     @answered_questions = attempts.distinct.count(:question_id)
-    @correct_questions = attempts.correct.distinct.count(:question_id)
+    @correct_questions = attempts.correct.joins(:question).where(questions: { annulled: false }).distinct.count(:question_id)
   end
 end

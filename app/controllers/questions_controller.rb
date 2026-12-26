@@ -3,13 +3,93 @@ class QuestionsController < ApplicationController
   QUESTION_FILTERS = %i[subject_id modality difficulty].freeze
   FILTERS = %i[keyword topic_id exclude_annulled exclude_outdated].concat(EXAM_FILTERS, QUESTION_FILTERS).freeze
 
+  PER_PAGE = 10
+
   before_action :authenticate_user!
 
   def index
     @filters = question_filters(request.query_parameters, :answered)
-    @questions = Question
-                   .published
-                   .includes(:subject, :topics, :question_alternatives, exam: [ :exam_board, :institution, :position ])
+    if @filters[:exam_id].present?
+      @exam = Exam.where(id: Question.published.select(:exam_id)).find(@filters[:exam_id])
+      @filters = @filters.slice(:exam_id, :page, :answered)
+      progress = ExamStudyProgress.new(current_user)
+      @exam_progress = progress.for_exam(@exam)
+      scope = progress.ordered_questions(@exam)
+      @total_questions = @exam_progress.fetch(:total)
+      @page_count = [@total_questions, 1].max
+      # After answering, locate the same question even if new items were published.
+      answered_id = @filters[:answered].to_i
+      answered_index = scope.pluck(:id).index(answered_id) if answered_id.positive?
+      requested_page = answered_index ? answered_index + 1 : @filters[:page].presence || @exam_progress.fetch(:resume_page)
+      @page = requested_page.to_i.clamp(1, @page_count)
+      @questions = scope.offset(@page - 1).limit(1)
+      @filter_options = {}
+    else
+      @questions = filtered_questions
+      @total_questions = @questions.count(:id)
+      @page_count = [(@total_questions + PER_PAGE - 1) / PER_PAGE, 1].max
+      @page = @filters[:page].to_i.clamp(1, @page_count)
+      @questions = @questions.order(created_at: :desc, id: :desc)
+                             .offset((@page - 1) * PER_PAGE).limit(PER_PAGE)
+      load_filter_options
+    end
+
+    @questions = @questions.includes(:subject, :topics, :question_alternatives, :question_context,
+                                     exam: [:exam_board, :institution, :position]).load
+    @filters[:page] = @page
+
+    @daily_answer_limit = current_user.daily_answer_limit
+    attempts = current_user.attempts
+    if @daily_answer_limit
+      attempts = attempts.on_study_day
+      @remaining_answers = [@daily_answer_limit - attempts.count, 0].max
+    end
+
+    @answered_question_id = @filters[:answered].to_i
+    if @questions.any? { |question| question.id == @answered_question_id }
+      @last_attempt = attempts.where(question_id: @answered_question_id)
+                              .order(created_at: :desc, id: :desc).first
+    end
+  end
+
+  def answer
+    @question = Question.published.find(params[:id])
+
+    answer = params[:answer].to_s.upcase.strip
+
+    unless valid_answer?(@question, answer)
+      redirect_back(
+        fallback_location: questions_path,
+        allow_other_host: false,
+        alert: "Selecione uma resposta válida."
+      )
+      return
+    end
+
+    correct = @question.annulled? ? nil : answer == @question.correct_answer.to_s.upcase.strip
+
+    filters = question_filters(request.query_parameters).merge(question_filters(request.request_parameters))
+    if filters[:exam_id].present?
+      # Do not let a crafted submission record a question for another exam.
+      unless filters[:exam_id].to_s == @question.exam_id.to_s
+        return redirect_to past_exams_path, alert: "Questão não pertence à prova selecionada."
+      end
+      filters = filters.slice(:exam_id, :page)
+    end
+    attempt = record_answer(@question, answer, correct)
+
+    if attempt
+      redirect_to questions_path(filters.merge(answered: @question.id))
+    else
+      redirect_to questions_path(filters),
+                  alert: "Você atingiu o limite de #{User::FREE_DAILY_ANSWER_LIMIT} respostas de hoje. Novas respostas ficam disponíveis à meia-noite, no horário de Brasília."
+    end
+  end
+
+  private
+
+  def filtered_questions
+    @questions = Question.published
 
     if @filters[:keyword].present?
       term = "%#{ActiveRecord::Base.sanitize_sql_like(@filters[:keyword])}%"
@@ -31,55 +111,8 @@ class QuestionsController < ApplicationController
     @questions = @questions.where(annulled: false) if @filters[:exclude_annulled] == "1"
     @questions = @questions.where(outdated: false) if @filters[:exclude_outdated] == "1"
 
-    @questions = @questions.distinct.order(created_at: :desc)
-
-    @daily_answer_limit = current_user.daily_answer_limit
-    attempts = current_user.attempts
-    if @daily_answer_limit
-      attempts = attempts.on_study_day
-      @remaining_answers = [@daily_answer_limit - attempts.count, 0].max
-    end
-
-    @answered_question_id = @filters[:answered].to_i
-    if @answered_question_id.positive?
-      @last_attempt = attempts.where(question_id: @answered_question_id)
-                                  .order(created_at: :desc, id: :desc)
-                                  .first
-    end
-
-    load_filter_options
+    @questions.distinct
   end
-
-  def answer
-    @question = Question.published.find(params[:id])
-
-    answer = params[:answer].to_s.upcase.strip
-
-    unless valid_answer?(@question, answer)
-      redirect_back(
-        fallback_location: questions_path,
-        allow_other_host: false,
-        alert: "Selecione uma resposta válida."
-      )
-      return
-    end
-
-    correct =
-      !@question.annulled? &&
-      answer == @question.correct_answer.to_s.upcase.strip
-
-    filters = question_filters(request.query_parameters).merge(question_filters(request.request_parameters))
-    attempt = record_answer(@question, answer, correct)
-
-    if attempt
-      redirect_to questions_path(filters.merge(answered: @question.id))
-    else
-      redirect_to questions_path(filters),
-                  alert: "Você atingiu o limite de #{User::FREE_DAILY_ANSWER_LIMIT} respostas de hoje. Novas respostas ficam disponíveis à meia-noite, no horário de Brasília."
-    end
-  end
-
-  private
 
   def record_answer(question, answer, correct)
     current_user.with_lock do
@@ -128,7 +161,7 @@ class QuestionsController < ApplicationController
   end
 
   def question_filters(parameters, *extra_keys)
-    keys = FILTERS + extra_keys
+    keys = FILTERS + %i[exam_id page] + extra_keys
     ActionController::Parameters.new(parameters).slice(*keys).permit(*keys).to_h
   end
 

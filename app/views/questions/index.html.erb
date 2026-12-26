@@ -2,10 +2,14 @@
 
   <header class="page-header">
     <div>
-      <h1 class="page-title">Questões</h1>
-      <p class="page-description">
-        Encontre e resolva questões de concursos anteriores.
-      </p>
+      <% if @exam %>
+        <%= link_to "← Todas as provas", past_exams_path, class: "btn btn-secondary" %>
+        <h1 class="page-title"><%= @exam.name %></h1>
+        <p class="page-description"><%= @exam.exam_board.name %> · <%= @exam.institution.name %> · <%= @exam.year %></p>
+      <% else %>
+        <h1 class="page-title">Questões</h1>
+        <p class="page-description">Encontre e resolva questões de concursos anteriores.</p>
+      <% end %>
     </div>
   </header>
 
@@ -20,6 +24,22 @@
     </p>
   <% end %>
 
+  <% if @exam %>
+    <section class="card exam-study-progress" aria-label="Progresso da prova">
+      <strong>Questão <%= @page %> de <%= @total_questions %></strong>
+      <span><%= @exam_progress[:answered] %> de <%= @total_questions %> questões disponíveis respondidas</span>
+      <progress value="<%= @exam_progress[:answered] %>" max="<%= [@total_questions, 1].max %>" aria-label="Questões respondidas"></progress>
+      <% if @exam_progress[:answered] == @total_questions %>
+        <p>Você já respondeu a todas as questões disponíveis. Revise quando quiser.</p>
+      <% end %>
+      <nav class="candidate-pagination" aria-label="Atalhos da prova">
+        <% if @exam_progress[:answered] < @total_questions %>
+          <%= link_to "Retomar próxima não respondida", questions_path(exam_id: @exam.id), class: "btn btn-secondary" %>
+        <% end %>
+        <%= link_to "Primeira questão", questions_path(exam_id: @exam.id, page: 1), class: "btn btn-secondary" %>
+      </nav>
+    </section>
+  <% else %>
   <!-- FILTROS -->
   <section class="filter-card card">
 
@@ -81,8 +101,8 @@
   <div class="results-header">
 
     <p class="results-count">
-      <strong><%= @questions.size %></strong>
-      <%= @questions.size == 1 ? "questão encontrada" : "questões encontradas" %>
+      <strong><%= @total_questions %></strong>
+      <%= @total_questions == 1 ? "questão encontrada" : "questões encontradas" %>
     </p>
 
   </div>
@@ -99,12 +119,14 @@
     </div>
   <% end %>
 
+  <% end %>
+
   <!-- QUESTÕES -->
   <div class="questions-list">
 
     <% @questions.each do |question| %>
 
-      <article class="question-card card">
+      <article class="question-card card" data-question-id="<%= question.id %>">
 
         <header class="question-card-header">
 
@@ -112,6 +134,9 @@
 
             <span class="question-id">
               <%= question.public_id %>
+              <% if @exam && question.number.present? %>
+                · Item <%= question.number %>
+              <% end %>
             </span>
 
             <span class="question-subject">
@@ -172,6 +197,17 @@
         </div>
 
 
+        <% if (@answered_question_id == question.id && @last_attempt) || @remaining_answers == 0 %>
+          <div class="answer-options" aria-label="Alternativas da questão">
+            <% options = question.true_false? ? [["C", "Certo"], ["E", "Errado"]] : question.question_alternatives.sort_by(&:letter).map { |alternative| [alternative.letter, alternative.text] } %>
+            <% options.each do |letter, content| %>
+              <div class="candidate-readonly-option">
+                <strong><%= letter %></strong> <span><%= content %></span>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+
         <% if @answered_question_id == question.id && @last_attempt %>
 
           <% if question.annulled? %>
@@ -181,7 +217,7 @@
               <strong>Questão anulada</strong>
 
               <span>
-                Esta questão foi marcada como anulada.
+                Esta questão não conta como acerto nem erro.
               </span>
 
             </div>
@@ -327,4 +363,17 @@
 
   </div>
 
+  <% if @exam || @page_count > 1 %>
+    <nav class="candidate-pagination" aria-label="<%= @exam ? 'Navegação na prova' : 'Páginas de questões' %>">
+      <% if @page > 1 %>
+        <%= link_to "Anterior", questions_path(@filters.except(:answered).merge(page: @page - 1)), class: "btn btn-secondary" %>
+      <% end %>
+      <span><%= @exam ? "Questão" : "Página" %> <%= @page %> de <%= @page_count %></span>
+      <% if @page < @page_count %>
+        <%= link_to(@exam ? "Próxima questão" : "Próxima", questions_path(@filters.except(:answered).merge(page: @page + 1)), class: "btn btn-primary") %>
+      <% elsif @exam %>
+        <%= link_to "Voltar às provas", past_exams_path, class: "btn btn-primary" %>
+      <% end %>
+    </nav>
+  <% end %>
 </section>

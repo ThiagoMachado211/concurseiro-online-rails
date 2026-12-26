@@ -6,6 +6,7 @@
         <p class="page-description">Escolha uma disciplina ou retome sua prática.</p>
         <div class="home-actions">
           <%= link_to "Resolver questões", questions_path, class: "btn btn-primary" %>
+          <%= link_to "Resolver uma prova", past_exams_path, class: "btn btn-secondary" %>
           <%= link_to "Ver histórico", history_path, class: "btn btn-secondary" %>
           <% if current_user.paid_access? %>
             <%= link_to "Ver desempenho", performance_path, class: "btn btn-secondary" %>

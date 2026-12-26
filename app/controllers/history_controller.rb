@@ -13,8 +13,9 @@ class HistoryController < ApplicationController
 
   def index
     attempts = history_attempts
-    counts_by_correctness = attempts.group(:correct).count
-    @total_attempts = counts_by_correctness.values.sum
+    @total_attempts = attempts.count
+    graded = attempts.joins(:question).where(questions: { annulled: false }).where.not(correct: nil)
+    counts_by_correctness = graded.group(:correct).count
     @page_count = [(@total_attempts + PER_PAGE - 1) / PER_PAGE, 1].max
     @page = params[:page].to_s.to_i.clamp(1, @page_count)
     @attempts = attempts.includes(question: [:subject, { exam: :exam_board }])
@@ -27,15 +28,17 @@ class HistoryController < ApplicationController
     @correct_attempts = counts_by_correctness.fetch(true, 0)
     @incorrect_attempts = counts_by_correctness.fetch(false, 0)
 
+    @ungraded_attempts = @total_attempts - @correct_attempts - @incorrect_attempts
+    graded_count = @correct_attempts + @incorrect_attempts
     @accuracy =
-      if @total_attempts.positive?
-        (@correct_attempts.to_f / @total_attempts * 100).round(1)
+      if graded_count.positive?
+        (@correct_attempts.to_f / graded_count * 100).round(1)
       else
         0
       end
 
     @performance_by_subject =
-      attempts.joins(question: :subject)
+      graded.joins(question: :subject)
               .group("subjects.id", "subjects.name")
               .order("subjects.name")
               .pluck(

@@ -7,6 +7,8 @@ Rails.application.routes.draw do
 
   root "home#index"
 
+  resources :past_exams, only: [:index], path: "provas"
+
   resources :questions, only: [:index] do
     post :answer, on: :member
   end
