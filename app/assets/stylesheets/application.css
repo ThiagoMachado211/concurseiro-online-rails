@@ -2894,3 +2894,19 @@ textarea.form-control {
 .structured-import-example { overflow-x: auto; padding: 12px; border: 1px solid var(--border); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .structured-import-preview { border-top: 1px solid var(--border); padding-block: 10px; overflow-wrap: anywhere; }
 #publish-batch { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; }
+
+/* Commercial pages and persistent navigation */
+.commercial-page { max-width: 860px; margin: 0 auto; padding: clamp(16px, 4vw, 32px); line-height: 1.65; }
+.commercial-page h1 { margin: 0 0 20px; }
+.commercial-page h2 { margin: 25px 0 8px; font-size: 1.12rem; }
+.commercial-page p { margin: 8px 0; overflow-wrap: anywhere; }
+.commercial-page ul { padding-left: 24px; }
+.commercial-page li { margin: 7px 0; }
+.commercial-page a, .commercial-footer a, .commercial-acceptance a { color: #80b1ff; text-decoration: underline; text-underline-offset: 3px; }
+.commercial-identity, .commercial-pending { padding: 15px; border: 1px solid #39455a; border-radius: 10px; margin: 16px 0; }
+.commercial-pending { color: #f5ce88; background: #292014; }
+.commercial-identity h2 { margin-top: 0; }
+.commercial-note { font-size: .9rem; color: #b7c3d6; }
+.commercial-footer { max-width: 1200px; margin: 30px auto 0; padding: 20px 16px; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 24px; border-top: 1px solid #293548; font-size: .9rem; }
+.commercial-acceptance { margin: 16px 0; }
+.commercial-acceptance input[type="checkbox"] { width: auto; margin-right: 6px; }

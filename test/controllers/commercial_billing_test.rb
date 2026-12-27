@@ -39,12 +39,14 @@ class CommercialBillingTest < ActionDispatch::IntegrationTest
       refute StripeBilling.enabled?
       assert_raises(StripeBilling::Error) { StripeBilling.options }
       ENV['STRIPE_LIVE_ENABLED'] = 'true'
-      assert StripeBilling.enabled?
-      assert_equal :live, StripeBilling.api_mode
-      ENV['APP_BASE_URL'] = 'https://another.example.test'
-      refute StripeBilling.enabled?
-      ENV['APP_BASE_URL'] = 'http://www.example.test'
-      refute StripeBilling.enabled?
+      CommercialPolicy.stub(:registration_open?, true) do
+        assert StripeBilling.enabled?
+        assert_equal :live, StripeBilling.api_mode
+        ENV['APP_BASE_URL'] = 'https://another.example.test'
+        refute StripeBilling.enabled?
+        ENV['APP_BASE_URL'] = 'http://www.example.test'
+        refute StripeBilling.enabled?
+      end
     end
     assert_nil StripeBilling.api_mode
     refute StripeBilling.webhook_ready?

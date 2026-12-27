@@ -1,0 +1,15 @@
+<article class="card commercial-page">
+  <h1>Suporte</h1>
+  <p>Atendimento sobre conta, questões, assinaturas, cancelamento, cobranças e privacidade.</p>
+  <%= render "identity" %>
+
+  <h2>Como podemos ajudar?</h2>
+  <ul>
+    <li><strong>Acesso:</strong> <%= link_to "Recuperar senha", new_user_password_path %> ou contatar o suporte.</li>
+    <li><strong>Assinatura:</strong> <%= link_to "Consultar ou gerenciar Premium", subscription_path %>.</li>
+    <li><strong>Privacidade:</strong> solicite acesso, correção ou exclusão de dados pelo canal de privacidade acima.</li>
+    <li><strong>Questões:</strong> informe a prova e o número do item para comunicar erros ou solicitar revisão.</li>
+  </ul>
+  <p class="commercial-note">Não envie senha, dados completos do cartão ou outros segredos. Cancelar uma assinatura e excluir a conta são procedimentos diferentes.</p>
+  <p><%= link_to "Termos de Uso", terms_path %> · <%= link_to "Política de Privacidade", privacy_path %></p>
+</article>

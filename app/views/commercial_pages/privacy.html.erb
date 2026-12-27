@@ -1,0 +1,39 @@
+<article class="card commercial-page">
+  <h1>Política de Privacidade</h1>
+  <%= render "identity" %>
+
+  <h2>Dados e finalidades</h2>
+  <ul>
+    <li>Cadastro: nome, e-mail e credenciais protegidas por hash, para criação, autenticação, manutenção e recuperação de conta.</li>
+    <li>Estudos: respostas, datas, acertos, erros e progresso, para correção de questões, histórico e recursos de desempenho.</li>
+    <li>Assinaturas: identificadores de cliente, sessão, assinatura, fatura, cobrança e períodos de acesso; para confirmar pagamentos, renovar, cancelar e tratar estornos e solicitações de atendimento. A plataforma utiliza o checkout hospedado do Stripe e não solicita o número completo do cartão ou o código de segurança em seus formulários.</li>
+    <li>Segurança: informações técnicas de acesso e registros de eventos necessários à operação, prevenção de abuso e diagnóstico de incidentes.</li>
+    <li>Atendimento: informações enviadas voluntariamente ao canal de suporte, utilizadas para responder e registrar a solicitação.</li>
+  </ul>
+  <p>Os tratamentos necessários ao serviço e às assinaturas podem se apoiar na execução de contrato ou em procedimentos preliminares solicitados pelo titular; registros fiscais e financeiros podem ser necessários a obrigações legais. Medidas de segurança e prevenção de abuso podem envolver interesse legítimo, mediante análise de necessidade e adequação. Consentimento, quando aplicável a uma finalidade facultativa, deve ser solicitado separadamente.</p>
+
+  <h2>Serviços utilizados e compartilhamento</h2>
+  <p>A infraestrutura de hospedagem e banco de dados utiliza Render; documentos administrativos são armazenados via Cloudflare R2. Quando contratados, os serviços de pagamento utilizam Stripe e o envio de mensagens de recuperação de conta utiliza o provedor de e-mail configurado. O acesso aos dados deve se limitar à operação e às finalidades informadas, observadas as obrigações aplicáveis aos prestadores.</p>
+
+  <h2>Transferências internacionais</h2>
+  <% if @commercial_details.present? %>
+    <%= simple_format(@commercial_details.fetch(:transfer_notice), {}, sanitize: true) %>
+  <% else %>
+    <p>Informações específicas sobre os destinos, prestadores e mecanismos de transferência serão confirmadas antes da aprovação desta política.</p>
+  <% end %>
+
+  <h2>Conservação e exclusão</h2>
+  <% if @commercial_details.present? %>
+    <%= simple_format(@commercial_details.fetch(:retention_notice), {}, sanitize: true) %>
+  <% else %>
+    <p>Os critérios e os prazos de conservação, inclusive em backups e registros financeiros, estão em revisão para o lançamento.</p>
+  <% end %>
+  <p>Solicitações de exclusão podem envolver a conservação de registros estritamente necessários ao cumprimento de obrigações legais, exercício regular de direitos ou outras hipóteses previstas na legislação. Para contas com assinatura, a exclusão é tratada por atendimento para evitar que pagamentos continuem após a perda da conta.</p>
+
+  <h2>Cookies e segurança</h2>
+  <p>O sistema utiliza cookies para sessão, autenticação, proteção contra requisições indevidas e, quando escolhida, a opção de lembrar o login. Bloqueá-los pode impedir o funcionamento da conta. Os serviços externos podem aplicar suas próprias tecnologias nas páginas deles. Medidas de proteção incluem controles de acesso e conexão segura em produção, sem promessa de segurança absoluta.</p>
+
+  <h2>Direitos e contato</h2>
+  <p>Você pode solicitar confirmação do tratamento, acesso, correção, informação sobre compartilhamento, portabilidade nos casos previstos, eliminação ou bloqueio de dados inadequados, e revogação de consentimento quando essa for a base aplicável, além dos demais direitos previstos na LGPD. Use o canal de privacidade indicado nesta página ou o <%= link_to "Suporte", support_path %>. Poderemos verificar sua identidade por meios proporcionais antes de fornecer informações da conta. Nunca envie sua senha, código de cartão ou chave de API.</p>
+  <p>Também é possível apresentar petição à Autoridade Nacional de Proteção de Dados, conforme os procedimentos da autoridade.</p>
+</article>

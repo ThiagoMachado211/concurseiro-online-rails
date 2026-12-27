@@ -7,6 +7,10 @@ Rails.application.routes.draw do
 
   root "home#index"
 
+  get "termos-de-uso", to: "commercial_pages#terms", as: :terms
+  get "politica-de-privacidade", to: "commercial_pages#privacy", as: :privacy
+  get "suporte", to: "commercial_pages#support", as: :support
+
   resources :past_exams, only: [:index], path: "provas"
 
   resources :questions, only: [:index] do

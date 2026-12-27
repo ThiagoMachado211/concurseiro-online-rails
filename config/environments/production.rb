@@ -49,9 +49,24 @@ Rails.application.configure do
   # Replace the default in-process and non-durable queuing backend for Active Job.
   config.active_job.queue_adapter = :solid_queue
 
-  # Ignore bad email addresses and do not raise email delivery errors.
-  # Set this to true and configure the email server for immediate delivery to raise delivery errors.
-  # config.action_mailer.raise_delivery_errors = false
+  # Commercial password recovery: authenticated SMTP with mandatory STARTTLS
+  # on port 587. Secrets are supplied by the hosting environment.
+  if %w[SMTP_HOST SMTP_USERNAME SMTP_PASSWORD SMTP_FROM].all? { |key| ENV[key].present? } &&
+     ENV.fetch("SMTP_PORT", "587") == "587"
+    config.action_mailer.delivery_method = :smtp
+    config.action_mailer.raise_delivery_errors = true
+    config.action_mailer.smtp_settings = {
+      address: ENV.fetch("SMTP_HOST"),
+      port: 587,
+      user_name: ENV.fetch("SMTP_USERNAME"),
+      password: ENV.fetch("SMTP_PASSWORD"),
+      authentication: "plain",
+      enable_starttls: true,
+      openssl_verify_mode: "peer",
+      open_timeout: 10,
+      read_timeout: 10
+    }
+  end
 
   # Set host to be used by links generated in mailer templates.
   app_host = ENV.fetch("APP_HOST", "localhost")

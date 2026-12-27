@@ -1,0 +1,15 @@
+<% if @commercial_details.present? %>
+  <section class="commercial-identity">
+    <h2>Responsável pelo Concurseiro Online</h2>
+    <p><strong><%= @commercial_details.fetch(:name) %></strong></p>
+    <p><%= @commercial_details.fetch(:type) == "pj" ? "CNPJ" : "CPF" %>: <%= @commercial_details.fetch(:document) %></p>
+    <p>Endereço de atendimento: <%= @commercial_details.fetch(:address) %></p>
+    <p>Suporte: <%= mail_to @commercial_details.fetch(:support_email) %></p>
+    <p>Privacidade: <%= mail_to @commercial_details.fetch(:privacy_email) %></p>
+    <p class="commercial-note">Atualização: <%= l(Date.iso8601(@commercial_details.fetch(:updated_on)), format: :default) %></p>
+  </section>
+<% else %>
+  <div class="commercial-pending" role="status">
+    Informações comerciais em preparação. Identificação e canais de atendimento serão disponibilizados após confirmação e revisão. Novas contas e compras em produção permanecem indisponíveis enquanto a configuração estiver pendente.
+  </div>
+<% end %>

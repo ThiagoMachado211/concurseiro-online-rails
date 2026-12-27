@@ -1,0 +1,27 @@
+<article class="card commercial-page">
+  <h1>Termos de Uso</h1>
+  <%= render "identity" %>
+
+  <h2>Serviço e conta</h2>
+  <p>O Concurseiro Online é uma plataforma independente de estudos para concursos públicos. Permite praticar questões, resolver provas anteriores, consultar gabaritos e acompanhar o desempenho. Não é órgão público, banca examinadora ou representante oficial dessas instituições. Não garante aprovação ou classificação em concursos.</p>
+  <p>Use dados cadastrais corretos, proteja suas credenciais e não compartilhe a conta. Não utilize a plataforma para fraude, interferência no serviço, exploração de falhas, coleta automatizada não autorizada ou violação de direitos de terceiros.</p>
+
+  <h2>Planos e cobrança</h2>
+  <ul>
+    <li>Grátis: até <%= User::FREE_DAILY_ANSWER_LIMIT %> respostas por dia, no horário de Brasília, acesso às questões publicadas, filtros, gabarito e histórico do dia.</li>
+    <li>Premium: R$ 19,99 por mês, com respostas ilimitadas, histórico ampliado e painel de desempenho, quando a contratação estiver disponível.</li>
+    <li>A assinatura é mensal, por cartão no ambiente de pagamento do Stripe, com renovação automática. O acesso pago é liberado após confirmação do pagamento elegível. O preço, a periodicidade e o valor final devem ser conferidos antes de confirmar a compra.</li>
+    <li>O conteúdo disponível depende das provas e questões revisadas e publicadas. Questões anuladas não contam como acerto ou erro; alterações oficiais ou questões desatualizadas podem afetar a disponibilidade.</li>
+  </ul>
+
+  <h2>Cancelamento, arrependimento e reembolso</h2>
+  <p>É possível interromper a renovação no portal de assinaturas quando disponível ou solicitar atendimento pelo canal de suporte. O cancelamento da renovação não equivale à exclusão da conta. O período já pago permanece sujeito às condições da assinatura e ao tratamento de estornos.</p>
+  <p>Nas contratações a distância, o consumidor pode exercer o direito de arrependimento no prazo legal de sete dias, quando aplicável, com restituição dos valores conforme a legislação. Para solicitar arrependimento, reembolso ou contestar uma cobrança, utilize o <%= link_to "canal de suporte", support_path %>. Nenhuma disposição destes termos exclui direitos assegurados ao consumidor.</p>
+
+  <h2>Conteúdo e uso responsável</h2>
+  <p>As questões e documentos de concursos podem estar sujeitos a direitos de terceiros. A identificação de banca, instituição e prova é informativa. Se houver incorreção de conteúdo, gabarito, legislação ou titularidade de material, comunique pelo suporte para revisão. Não é permitida a redistribuição comercial não autorizada dos materiais ou da plataforma.</p>
+
+  <h2>Privacidade e alterações</h2>
+  <p>O tratamento dos dados pessoais é descrito na <%= link_to "Política de Privacidade", privacy_path %>. Alterações relevantes nos termos e nas ofertas devem ser comunicadas de forma adequada, respeitando os contratos vigentes e os direitos aplicáveis.</p>
+  <p>Para problemas com acesso, cobrança, conteúdo ou conta, consulte o <%= link_to "Suporte", support_path %>.</p>
+</article>

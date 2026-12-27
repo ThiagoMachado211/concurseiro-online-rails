@@ -94,5 +94,14 @@
       <%= yield %>
     </main>
 
+    <footer class="commercial-footer" aria-label="Informações e suporte">
+      <%= link_to "Termos de Uso", terms_path %>
+      <%= link_to "Política de Privacidade", privacy_path %>
+      <%= link_to "Suporte", support_path %>
+      <% if user_signed_in? %>
+        <%= link_to "Minha conta", edit_user_registration_path %>
+      <% end %>
+    </footer>
+
   </body>
 </html>

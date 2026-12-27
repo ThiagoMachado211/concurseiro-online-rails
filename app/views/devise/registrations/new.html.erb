@@ -1,4 +1,8 @@
-<h2>Sign up</h2>
+<h2>Criar conta</h2>
+<% unless CommercialPolicy.registration_open? %>
+  <p role="status">Cadastro temporariamente indisponível.</p>
+  <p><%= link_to "Suporte", support_path %></p>
+<% else %>
 
 <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
   <%= render "devise/shared/error_messages", resource: resource %>
@@ -26,9 +30,15 @@
     <p><%= f.password_field :password_confirmation, autocomplete: "new-password" %></p>
   </div>
 
+  <div class="field commercial-acceptance">
+    <%= check_box_tag "user[terms_accepted]", "1", false, required: true, id: "accept_terms" %>
+    <%= label_tag "accept_terms", "Li e aceito os Termos de Uso." %>
+    <p><%= link_to "Termos de Uso", terms_path %> · <%= link_to "Política de Privacidade", privacy_path %></p>
+  </div>
   <div class="actions">
-    <%= f.submit "Sign up" %>
+    <%= f.submit "Criar conta" %>
   </div>
 <% end %>
 
+<% end %>
 <%= render "devise/shared/links" %>

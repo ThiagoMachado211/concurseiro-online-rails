@@ -35,8 +35,22 @@
   </div>
 <% end %>
 
-<h3>Cancel my account</h3>
-
-<div>Unhappy? <%= button_to "Cancel my account", registration_path(resource_name), data: { confirm: "Are you sure?", turbo_confirm: "Are you sure?" }, method: :delete %></div>
+<h3>Excluir conta</h3>
+<% if resource.admin? || resource.paid_access? || resource.stripe_membership.present? || resource.subscription.present? %>
+  <p>Para cancelar a renovação, acesse <%= link_to "Premium", subscription_path %>. Para excluir a conta, solicite atendimento pelo <%= link_to "Suporte", support_path %>.</p>
+<% else %>
+  <p>Esta ação exclui a conta e seu histórico. Ela não pode ser desfeita.</p>
+  <%= form_with url: registration_path(resource_name), method: :delete, local: true do %>
+    <div class="field">
+      <%= label_tag :current_password, "Senha atual", for: "deletion_password" %>
+      <%= password_field_tag :current_password, nil, id: "deletion_password", autocomplete: "current-password", required: true %>
+    </div>
+    <div class="field commercial-acceptance">
+      <%= check_box_tag :confirm_account_deletion, "1", false, required: true %>
+      <%= label_tag :confirm_account_deletion, "Confirmo a exclusão definitiva da conta." %>
+    </div>
+    <%= submit_tag "Excluir minha conta" %>
+  <% end %>
+<% end %>
 
 <%= link_to "Back", :back %>

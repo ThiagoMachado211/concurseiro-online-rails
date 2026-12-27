@@ -26,7 +26,7 @@ class StripeBilling
   # of existing subscribers. Keep the live opt-in and keys configured when
   # pausing new sales so that renewals, refunds and cancellation still work.
   def self.enabled?
-    ENV['STRIPE_ENABLED'] == 'true' && portal_enabled?
+    ENV['STRIPE_ENABLED'] == 'true' && portal_enabled? && CommercialPolicy.registration_open?
   end
 
   def self.portal_enabled?

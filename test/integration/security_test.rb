@@ -26,7 +26,8 @@ class SecurityTest < ActionDispatch::IntegrationTest
     assert_difference("User.count") do
       post user_registration_path, params: {
         user: { name: "Novo aluno", email: email, password: PASSWORD,
-                password_confirmation: PASSWORD, role: "admin", paid_access: true, active: false }
+                password_confirmation: PASSWORD, terms_accepted: "1",
+                role: "admin", paid_access: true, active: false }
       }
     end
     user = User.find_by!(email: email)
